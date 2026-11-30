@@ -2,6 +2,13 @@
 
 ## Changes
 
+## [1.7.4](https://github.com/may-journal/apple-ui-testing-library/compare/v1.7.3...v1.7.4) (2026-11-30)
+
+
+### Bug Fixes
+
+* **drags:** reorder a list row dragged by its handle ([#145](https://github.com/may-journal/apple-ui-testing-library/issues/145)) ([28312b2](https://github.com/may-journal/apple-ui-testing-library/commit/28312b2850f90d6b2dce35a33aa8afd8115778f5))
+
 ## [1.7.3](https://github.com/may-journal/apple-ui-testing-library/compare/v1.7.2...v1.7.3) (2026-11-27)
 
 
