@@ -59,5 +59,15 @@ extension UITestingLibraryTests {
             #expect(await user.reads().map(\.spoken).contains("Count: 10"))
             try screen.close()
         }
+
+        @Test func test0004_6() async throws {
+            let screen = try Screen.render { Message(text: "Fits the screen") }
+            let started = ContinuousClock.now
+            await #expect(throws: Failure.self) {
+                try await User(screen, deadline: .seconds(5)).scrolls(.down)
+            }
+            #expect(ContinuousClock.now - started < .seconds(2))
+            try screen.close()
+        }
     }
 }
