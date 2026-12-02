@@ -25,7 +25,7 @@ struct MacWindow {
         return nil
     }
 
-    /// The displays' frames, in AppKit's screen coordinates.
+    /// Holds the displays' frames in AppKit's screen coordinates.
     private static var displays: [CGRect] {
         guard let screen = NSClassFromString("NSScreen") as? NSObject.Type,
             let screens = screen.value(forKey: "screens") as? [NSObject]
