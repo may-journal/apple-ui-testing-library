@@ -1,4 +1,4 @@
-# 00 — Kickoff questions
+# 00: Kickoff questions
 
 ## What it is
 
