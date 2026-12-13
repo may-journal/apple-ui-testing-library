@@ -1,4 +1,5 @@
 /// How a test names an element, in the priority a person finds it (ADR 0002).
+/// It ports Testing Library's guiding principles, credited to Kent Dodds and its maintainers.
 public enum Query: Sendable, Equatable, CustomStringConvertible {
     /// A role and its exact label, which comes first.
     case role(Role, String)

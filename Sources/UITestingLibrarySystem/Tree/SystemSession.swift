@@ -1,7 +1,8 @@
 import UITestingLibrary
 import XCTest
 
-/// A separate UI-test process for the app and system UI. Hosted tests keep using Screen.
+/// A separate UI-test process for system UI, such as a share sheet, no in-process action reaches.
+/// Hosted tests keep using Screen.
 @MainActor
 public final class SystemSession {
     public let application: XCUIApplication
