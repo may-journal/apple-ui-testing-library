@@ -13,7 +13,7 @@ Product and system design for apple-ui-testing-library. The C4 docs below descri
 
 ## Start here
 
-[00-kickoff-questions.md](00-kickoff-questions.md) — what the library is and who it serves.
+[00-kickoff-questions.md](00-kickoff-questions.md): what the library is and who it serves.
 
 ## C4 docs
 

@@ -4,6 +4,21 @@
     "maxLix": 50
   },
   "proseBudget": {},
+  "markdownAllowlist": {
+    "allow": [
+      "**/README.md",
+      "docs/architecture*",
+      "docs/architecture*/**",
+      "docs/requirements/**",
+      "LICENSE*",
+      "CHANGELOG.md",
+      "changelog/**",
+      ".github/**",
+      "AGENTS.md",
+      "docs/usage.md",
+      "version.txt"
+    ]
+  },
   "checkVersions": {
     "*": "v1"
   }

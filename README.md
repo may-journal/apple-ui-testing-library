@@ -27,9 +27,9 @@ A menu runs in-process: see [System menus](docs/usage.md#system-menus). Other sy
 
 ## Docs
 
-- [docs/usage.md](docs/usage.md) — the usage guide
-- [docs/architecture/](docs/architecture/) — the design ([kickoff questions](docs/architecture/00-kickoff-questions.md))
-- [Plans](https://github.com/may-journal/apple-ui-testing-library/issues?q=label%3APlan) — work in flight, tracked as GitHub Issues
+- [docs/usage.md](docs/usage.md): the usage guide
+- [docs/architecture/](docs/architecture/): the design ([kickoff questions](docs/architecture/00-kickoff-questions.md))
+- [Plans](https://github.com/may-journal/apple-ui-testing-library/issues?q=label%3APlan): work in flight, tracked as GitHub Issues
 
 ## License
 
