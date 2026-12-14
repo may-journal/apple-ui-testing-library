@@ -59,5 +59,36 @@ extension UITestingLibraryTests {
             #expect(await user.reads().map(\.spoken).contains("Count: 10"))
             try screen.close()
         }
+
+        @Test func test0004_6() async throws {
+            let screen = try Screen.render { Message(text: "Fits the screen") }
+            let started = ContinuousClock.now
+            await #expect(throws: Failure.self) {
+                try await User(screen, deadline: .seconds(5)).scrolls(.down)
+            }
+            #expect(ContinuousClock.now - started < .seconds(2))
+            try screen.close()
+        }
+
+        @Test func test0004_7() async throws {
+            let screen = try Screen.render { RowsScreen(count: 3) }
+            let user = User(screen, deadline: .seconds(5))
+            try await user.sees(.text("Row 3"))
+            let started = ContinuousClock.now
+            let failure = await #expect(throws: Failure.self) {
+                try await user.scrolls(.down)
+            }
+            #expect(failure?.message == "The page fits the screen, so nothing scrolls")
+            #expect(ContinuousClock.now - started < .seconds(2))
+            try screen.close()
+        }
+
+        @Test func test0004_8() async throws {
+            let screen = try Screen.render { LateRowsScreen(delay: .milliseconds(150)) }
+            let user = User(screen, deadline: .seconds(5))
+            try await user.scrolls(.down)
+            try await user.sees(.text("Row 12"))
+            try screen.close()
+        }
     }
 }

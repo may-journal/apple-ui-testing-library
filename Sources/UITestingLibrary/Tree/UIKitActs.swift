@@ -68,35 +68,42 @@ extension Backend {
         return view.subviews.lazy.compactMap(editing(in:)).first
     }
 
-    /// Scrolls the page in front by most of a screen; whether anything on screen scrolls.
+    /// Scrolls the page in front, the one taller than its view, by most of a screen.
     static func scroll(_ direction: ScrollDirection, nodes: [Node], in window: HostWindow)
-        -> Bool
+        -> ScrollOutcome
     {
         // The page in front comes last: a sheet's after the screen it covers.
         let shown = nodes.filter(\.element.isOnScreen).reversed()
-        guard let page = shown.lazy.compactMap({ page(of: $0.object as? NSObject) }).first
-        else { return false }
+        let pages = shown.lazy.flatMap { pages(holding: $0.object as? NSObject) }
+        guard let page = pages.first(where: Self.isTaller) else {
+            return pages.contains { _ in true } ? .fits : .noPage
+        }
         let inset = page.adjustedContentInset
         let (top, step) = (-inset.top, page.bounds.height * 0.8)
         let bottom = max(top, page.contentSize.height - page.bounds.height + inset.bottom)
         var offset = page.contentOffset
         offset.y = direction == .down ? min(bottom, offset.y + step) : max(top, offset.y - step)
         page.setContentOffset(offset, animated: false)
-        return true
+        return .scrolled
     }
 
-    /// The scroll view that scrolls the element up and down, if any.
-    private static func page(of object: NSObject?) -> UIScrollView? {
+    /// Whether the page's content, with its insets, is taller than its view.
+    private static func isTaller(_ page: UIScrollView) -> Bool {
+        let inset = page.adjustedContentInset
+        return page.contentSize.height + inset.top + inset.bottom > page.bounds.height
+    }
+
+    /// The scroll views holding the element, nearest first.
+    private static func pages(holding object: NSObject?) -> [UIScrollView] {
         var container = object
         while let next = container, !(next is UIView) { container = next.accessibilityParent }
         var view = container as? UIView
+        var pages: [UIScrollView] = []
         while let current = view {
-            if let page = current as? UIScrollView, page.contentSize.height > page.bounds.height {
-                return page
-            }
+            if let page = current as? UIScrollView { pages.append(page) }
             view = current.superview
         }
-        return nil
+        return pages
     }
 
     /// Goes back as VoiceOver's scrub does: the front element answers it, or a view holding

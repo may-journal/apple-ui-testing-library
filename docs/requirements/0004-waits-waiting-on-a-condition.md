@@ -32,3 +32,17 @@ looks
    1. GIVEN Developer has a long screen that each act redraws
       1. WHEN I run ten rounds of acting
          1. THEN all ten finish within 1.5 seconds
+6. Fails at once when nothing scrolls
+   1. GIVEN Developer has a screen with nothing to scroll
+      1. WHEN I scroll
+         1. THEN the scroll fails at once
+         2. THEN the scroll fails well before the deadline
+7. Fails at once when the page fits
+   1. GIVEN Developer has a scrolling page whose rows all fit on screen
+      1. WHEN I scroll
+         1. THEN the failure says the page fits
+         2. THEN the scroll fails well before the deadline
+8. Scrolls rows that load late
+   1. GIVEN Developer has an empty page whose rows load after a short delay
+      1. WHEN I scroll before any row shows
+         1. THEN the scroll shows rows further down
