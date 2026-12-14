@@ -69,5 +69,27 @@ extension UITestingLibraryTests {
             #expect(ContinuousClock.now - started < .seconds(2))
             try screen.close()
         }
+
+        @Test func test0004_7() async throws {
+            let screen = try Screen.render { RowsScreen(count: 3) }
+            let user = User(screen, deadline: .seconds(5))
+            try await user.sees(.text("Row 3"))
+            let started = ContinuousClock.now
+            let failure = await #expect(throws: Failure.self) {
+                try await user.scrolls(.down)
+            }
+            #expect(failure?.message == "The page fits the screen, so nothing scrolls")
+            #expect(ContinuousClock.now - started < .seconds(2))
+            try screen.close()
+        }
+
+        @Test func test0004_8() async throws {
+            let screen = try Screen.render { LateRowsScreen(delay: .milliseconds(400)) }
+            let user = User(screen, deadline: .seconds(5))
+            try await user.sees(.text("Row 1"))
+            try await user.scrolls(.down)
+            try await user.sees(.text("Row 12"))
+            try screen.close()
+        }
     }
 }

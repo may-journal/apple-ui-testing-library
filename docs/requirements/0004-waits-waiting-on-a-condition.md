@@ -37,3 +37,12 @@ looks
       1. WHEN I scroll
          1. THEN the scroll fails at once
          2. THEN the scroll fails well before the deadline
+7. Fails at once when the page fits
+   1. GIVEN Developer has a scrolling page whose rows all fit on screen
+      1. WHEN I scroll
+         1. THEN the failure says the page fits
+         2. THEN the scroll fails well before the deadline
+8. Scrolls rows that load late
+   1. GIVEN Developer has a page whose rows load after a delay
+      1. WHEN I scroll after seeing the first row
+         1. THEN the scroll shows rows further down

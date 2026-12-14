@@ -148,6 +148,16 @@ enum MoveOutcome {
     case unheard
 }
 
+/// How a scroll went.
+enum ScrollOutcome {
+    /// A page taller than its view moved.
+    case scrolled
+    /// Every scroll view on screen shows all its content, so none can move.
+    case fits
+    /// Nothing on screen is a scroll view.
+    case noPage
+}
+
 /// A trackpad gesture's phase, as Quartz numbers it in a gesture event.
 enum GesturePhase: Int64 {
     case began = 1

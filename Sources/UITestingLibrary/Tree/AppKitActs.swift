@@ -33,12 +33,17 @@ extension Backend {
         return true
     }
 
-    /// Scrolls the front scroll view by most of its height; whether one was there.
-    static func scroll(_ direction: ScrollDirection, nodes: [Node], in window: HostWindow) -> Bool {
-        guard let root = frontWindow(of: window.window).contentView, let page = scrollView(in: root)
-        else {
-            return false
-        }
+    /// Scrolls the front scroll view taller than its clip view by most of its height.
+    static func scroll(_ direction: ScrollDirection, nodes: [Node], in window: HostWindow)
+        -> ScrollOutcome
+    {
+        guard let root = frontWindow(of: window.window).contentView else { return .noPage }
+        let pages = scrollViews(in: root)
+        guard
+            let page = pages.first(where: {
+                ($0.documentView?.frame.height ?? 0) > $0.contentView.bounds.height
+            })
+        else { return pages.isEmpty ? .noPage : .fits }
         let height = page.contentView.bounds.height
         let step = height * 0.8
         var origin = page.contentView.bounds.origin
@@ -46,12 +51,12 @@ extension Backend {
         origin.y = direction == .down ? min(bottom, origin.y + step) : max(0, origin.y - step)
         page.contentView.scroll(to: origin)
         page.reflectScrolledClipView(page.contentView)
-        return true
+        return .scrolled
     }
 
-    private static func scrollView(in view: NSView) -> NSScrollView? {
-        if let page = view as? NSScrollView { return page }
-        return view.subviews.lazy.compactMap(scrollView(in:)).first
+    /// Every scroll view in the view, outermost first.
+    private static func scrollViews(in view: NSView) -> [NSScrollView] {
+        ((view as? NSScrollView).map { [$0] } ?? []) + view.subviews.flatMap(scrollViews(in:))
     }
 
     /// Cancels from the front element, or a view holding it; whether one answered.
