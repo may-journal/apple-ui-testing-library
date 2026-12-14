@@ -33,15 +33,20 @@ extension Backend {
         return true
     }
 
-    /// Scrolls the front scroll view taller than its clip view by most of its height.
+    /// Scrolls the first shown scroll view whose content, with its insets, is taller than its
+    /// clip view, by most of its height.
     static func scroll(_ direction: ScrollDirection, nodes: [Node], in window: HostWindow)
         -> ScrollOutcome
     {
         guard let root = frontWindow(of: window.window).contentView else { return .noPage }
-        let pages = scrollViews(in: root)
+        let pages = scrollViews(in: root).filter {
+            !$0.isHiddenOrHasHiddenAncestor && !$0.visibleRect.isEmpty
+        }
         guard
             let page = pages.first(where: {
-                ($0.documentView?.frame.height ?? 0) > $0.contentView.bounds.height
+                let insets = $0.contentInsets
+                let content = ($0.documentView?.frame.height ?? 0) + insets.top + insets.bottom
+                return content > $0.contentView.bounds.height
             })
         else { return pages.isEmpty ? .noPage : .fits }
         let height = page.contentView.bounds.height

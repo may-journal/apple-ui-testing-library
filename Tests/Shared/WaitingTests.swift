@@ -84,9 +84,8 @@ extension UITestingLibraryTests {
         }
 
         @Test func test0004_8() async throws {
-            let screen = try Screen.render { LateRowsScreen(delay: .milliseconds(400)) }
+            let screen = try Screen.render { LateRowsScreen(delay: .milliseconds(150)) }
             let user = User(screen, deadline: .seconds(5))
-            try await user.sees(.text("Row 1"))
             try await user.scrolls(.down)
             try await user.sees(.text("Row 12"))
             try screen.close()

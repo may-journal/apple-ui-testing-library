@@ -43,6 +43,6 @@ looks
          1. THEN the failure says the page fits
          2. THEN the scroll fails well before the deadline
 8. Scrolls rows that load late
-   1. GIVEN Developer has a page whose rows load after a delay
-      1. WHEN I scroll after seeing the first row
+   1. GIVEN Developer has an empty page whose rows load after a short delay
+      1. WHEN I scroll before any row shows
          1. THEN the scroll shows rows further down

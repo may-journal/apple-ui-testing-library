@@ -75,8 +75,9 @@ extension Backend {
         // The page in front comes last: a sheet's after the screen it covers.
         let shown = nodes.filter(\.element.isOnScreen).reversed()
         let pages = shown.lazy.flatMap { pages(holding: $0.object as? NSObject) }
-        guard let page = pages.first(where: { $0.contentSize.height > $0.bounds.height })
-        else { return pages.contains { _ in true } ? .fits : .noPage }
+        guard let page = pages.first(where: Self.isTaller) else {
+            return pages.contains { _ in true } ? .fits : .noPage
+        }
         let inset = page.adjustedContentInset
         let (top, step) = (-inset.top, page.bounds.height * 0.8)
         let bottom = max(top, page.contentSize.height - page.bounds.height + inset.bottom)
@@ -84,6 +85,12 @@ extension Backend {
         offset.y = direction == .down ? min(bottom, offset.y + step) : max(top, offset.y - step)
         page.setContentOffset(offset, animated: false)
         return .scrolled
+    }
+
+    /// Whether the page's content, with its insets, is taller than its view.
+    private static func isTaller(_ page: UIScrollView) -> Bool {
+        let inset = page.adjustedContentInset
+        return page.contentSize.height + inset.top + inset.bottom > page.bounds.height
     }
 
     /// The scroll views holding the element, nearest first.

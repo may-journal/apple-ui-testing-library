@@ -80,8 +80,7 @@ extension User {
     }
 
     /// Scrolls the page in front by most of a screen, as a three-finger swipe does. With
-    /// nothing to scroll it waits only while the settled screen changes, so look for late rows
-    /// first.
+    /// nothing to scroll it fails once the screen stays the same for a quarter second.
     public func scrolls(
         _ direction: ScrollDirection,
         file: StaticString = #filePath, line: UInt = #line
@@ -91,20 +90,22 @@ extension User {
         try await Timing.measure(.scrolls) {
             let end = ContinuousClock.now + wait.deadline
             var before: [Element]?
+            var quietSince = ContinuousClock.now
             while true {
                 let settled = await wait.settle(screen)
                 let outcome = Backend.scroll(direction, nodes: settled.nodes, in: screen.window)
                 if outcome == .scrolled { break }
-                // Two settled reads that match mean nothing more is loading that could scroll.
-                let elements = settled.elements
-                if elements == before || ContinuousClock.now >= end {
+                let now = ContinuousClock.now
+                if settled.elements != before { (before, quietSince) = (settled.elements, now) }
+                // A screen that stays the same for a quiet spell has nothing more loading.
+                if now - quietSince >= Wait.quiet || now >= end {
                     throw failure(
                         outcome == .fits
                             ? "The page fits the screen, so nothing scrolls"
                             : "Nothing on screen scrolls",
                         SourceLocation(file: file, line: line))
                 }
-                before = elements
+                try? await Task.sleep(for: Wait.pause)
             }
             _ = await wait.settle(screen)
         }
