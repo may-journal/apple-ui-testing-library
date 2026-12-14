@@ -1,10 +1,21 @@
 /// Keys and the clipboard, named as user-event's `keyboard`, `tab`, `clear`, `copy`, `cut`
 /// and `paste` are. Each acts in the field being edited and waits for the screen to
 /// settle (ADR 0010, ADR 0011).
+///
+/// ```swift
+/// try await user.presses(.enter)                    // keyboard("{Enter}")
+/// try await user.presses(.enter, with: [.command])  // a Cmd-Return shortcut
+/// try await user.tabs(backward: true)               // tab({shift: true})
+/// try await user.clears(.role(.textField, "Note"))  // clear(element)
+/// try await user.selectsAll(in: .role(.textField, "Note"))
+/// try await user.copies()
+/// try await user.tabs()
+/// try await user.pastes()
+/// ```
 extension User {
     /// Presses `key` with `modifiers` held, as user-event's `keyboard("{Meta>}3{/Meta}")`
     /// does: `presses("3", with: [.command])`. A shortcut that answers the key runs first,
-    /// and otherwise the field hears it as a character, Enter, End, Home or Tab.
+    /// even with no field being edited, and otherwise the field hears the key.
     public func presses(
         _ key: Key, with modifiers: Set<Modifier> = [],
         file: StaticString = #filePath, line: UInt = #line

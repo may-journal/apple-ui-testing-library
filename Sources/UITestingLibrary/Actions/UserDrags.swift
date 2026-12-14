@@ -4,9 +4,13 @@ import CoreGraphics
 /// its element, sends the pointer's events in process, and waits for the screen to settle
 /// after (ADR 0011).
 extension User {
-    /// Drags the element `query` finds from its middle by `offset` and lets go, while its
-    /// drag gesture hears the speed. A slow drag rests before letting go, a flick lets go
-    /// moving fast, and iOS needs the app on a Mac.
+    /// Drags the element `query` finds from its middle by `offset`, right and down in points,
+    /// at a speed its drag gesture hears. A slow drag rests before letting go, a flick lets go
+    /// moving fast, and iOS needs the app on a Mac:
+    ///
+    /// ```swift
+    /// try await user.drags(.text("Photo"), by: CGVector(dx: -300, dy: 0), speed: .slow)
+    /// ```
     public func drags(
         _ query: Query, by offset: CGVector, speed: DragSpeed,
         file: StaticString = #filePath, line: UInt = #line

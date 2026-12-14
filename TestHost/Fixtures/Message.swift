@@ -9,6 +9,13 @@ struct Message: View {
     }
 }
 
+/// Text VoiceOver calls a button, though nothing happens when it is tapped.
+struct InertButton: View {
+    var body: some View {
+        Text("Inert").accessibilityAddTraits(.isButton)
+    }
+}
+
 /// A screen that exposes nothing to VoiceOver.
 struct EmptyScreen: View {
     var body: some View {

@@ -1,7 +1,22 @@
 /// Acts a person does on screen, each through a VoiceOver entry point (ADR 0001). Each act
 /// finds its element first and waits for the screen to settle after.
+///
+/// ```swift
+/// try await user.taps(.button("Save"))
+/// try await user.types("Milk")
+/// try await user.chooses("Archive", on: .text("Note"))
+/// try await user.scrolls(.down)
+/// try await user.goesBack()
+/// ```
 extension User {
-    /// Taps the one actionable element `query` finds.
+    /// Taps the one actionable element `query` finds, failing on a disabled control with its
+    /// state in the message. A tap that opens a menu, such as a SwiftUI `Menu`, leaves only its
+    /// items to read until one is tapped (0003.7):
+    ///
+    /// ```swift
+    /// try await user.taps(.button("Add"))
+    /// try await user.taps(.button("Import"))  // runs the item, and the menu closes
+    /// ```
     public func taps(
         _ query: Query,
         file: StaticString = #filePath, line: UInt = #line
@@ -10,8 +25,8 @@ extension User {
             let node = try await actionable(query, SourceLocation(file: file, line: line))
             guard Backend.activate(node, in: screen.window) else {
                 throw failure(
-                    "Tapping \(query) did nothing. A control that opens system UI needs a touch "
-                        + "tool; see the README",
+                    "Tapping \(query) did nothing. A control that opens system UI needs a "
+                        + "SystemSession; see its doc comment",
                     SourceLocation(file: file, line: line))
             }
             _ = await wait.settle(screen)
@@ -51,7 +66,8 @@ extension User {
         }
     }
 
-    /// Types `text` on the keyboard, into the field being edited.
+    /// Types `text` on the keyboard, into the field being edited. On the Mac, SwiftUI drops a
+    /// focus set in `onAppear`, so the app sets it one main-queue turn later.
     public func types(
         _ text: String,
         file: StaticString = #filePath, line: UInt = #line
@@ -82,7 +98,8 @@ extension User {
         }
     }
 
-    /// Goes back a screen, as VoiceOver's two-finger scrub does.
+    /// Goes back a screen, as VoiceOver's two-finger scrub does, passing only once what is read
+    /// on screen changes. With a menu open, it closes the menu without choosing (0003.8).
     public func goesBack(
         file: StaticString = #filePath, line: UInt = #line
     ) async throws {
