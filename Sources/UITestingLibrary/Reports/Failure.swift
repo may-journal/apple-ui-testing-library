@@ -1,5 +1,15 @@
-/// A failed look or act: what went wrong, what VoiceOver read then, and the test line that
-/// asked. Thrown, so the test fails at once with the report in its message.
+/// A failed look or act, thrown so the test fails at once with its message, test line and
+/// what VoiceOver read. Fix the query or the screen it names:
+///
+/// ```
+/// Expected to see text "Eggs", and nothing on screen matches (GroceryTests.swift:12)
+/// On screen:
+///   "Groceries" (heading)
+///   "Milk"
+///   "Add" (button)
+/// Drawn off screen:
+///   (nothing)
+/// ```
 public struct Failure: Error, CustomStringConvertible {
     public let message: String
     public let report: ScreenReport

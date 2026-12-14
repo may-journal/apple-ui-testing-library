@@ -3,7 +3,8 @@ import UITestingLibrary
 import Vision
 import XCTest
 
-/// Evidence decoded from a local destination after UIKit delivered the share.
+/// Evidence decoded from a local destination after UIKit delivered the share: its PNG bytes
+/// and strings, read after a bounded wait (ADR 0009).
 public struct SharedDelivery: Sendable {
     public let images: [Data]
     public let messages: [String]
@@ -18,7 +19,9 @@ public struct SharedDelivery: Sendable {
         return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
     }
 
-    /// Checks exact message and OCR phrases; a wrong image fails even with a right message.
+    /// Checks for one image, the exact message, and all of `containing` but none of
+    /// `excluding` in the text Vision reads. A wrong image fails even with a right message;
+    /// a failure lists the text read, and only listed phrases prove absence.
     public func check(
         message: String, containing: [String], excluding: [String],
         file: StaticString = #filePath, line: UInt = #line
@@ -104,7 +107,8 @@ extension SystemSession {
         return delivered
     }
 
-    /// Dismisses the receipt, or the system sheet's Close button on cancellation.
+    /// Dismisses the receipt, which finishes it. To cancel, pass the sheet's visible close
+    /// query, such as `.button("Close")`, then check that the source screen returns.
     public func dismissShare(
         _ query: Query = .button("Done"), file: StaticString = #filePath, line: UInt = #line
     ) throws { try taps(query, file: file, line: line) }

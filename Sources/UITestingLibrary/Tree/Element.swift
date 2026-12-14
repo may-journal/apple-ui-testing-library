@@ -1,6 +1,13 @@
 import CoreGraphics
 
-/// A value read from one accessibility element. Queries and reports share this reading.
+/// A value read from one accessibility element, which queries and reports share and
+/// `User.sees` returns:
+///
+/// ```swift
+/// let save = try await user.sees(.button("Save"))
+/// #expect(save.has(.button))
+/// #expect(!save.isEnabled)
+/// ```
 public struct Element: Sendable, Equatable, CustomStringConvertible {
     /// What VoiceOver says first.
     public let label: String
@@ -16,7 +23,13 @@ public struct Element: Sendable, Equatable, CustomStringConvertible {
     public let frame: CGRect
     /// Whether its middle is inside the window.
     public let isOnScreen: Bool
-    /// Whether the control allows interaction.
+    /// Whether the control allows interaction. To check that required input enables a
+    /// control, read it again after the input:
+    ///
+    /// ```swift
+    /// try await user.types("Milk")
+    /// #expect(try await user.sees(.button("Save")).isEnabled)
+    /// ```
     public let isEnabled: Bool
 
     public init(

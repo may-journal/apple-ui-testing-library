@@ -1,7 +1,14 @@
 import SwiftUI
 
-/// How a root is drawn besides its size: the text size and the appearance a person chose.
-/// Each overrides the system's for that root only; nil keeps the system's.
+/// The text size and appearance a person chose, set in the root's environment as on a
+/// device; nil keeps the system's (0001.9). A Mac draws text at one size whatever the
+/// setting, so text that overflows a phone fits there:
+///
+/// ```swift
+/// let screen = try Screen.render(look: Look(textSize: .accessibility3, appearance: .dark)) {
+///     AppRoot()
+/// }
+/// ```
 public struct Look: Sendable, Equatable {
     /// The text size, as a person sets it in Display & Text Size.
     public let textSize: DynamicTypeSize?

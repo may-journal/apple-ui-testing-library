@@ -1,8 +1,10 @@
 #if canImport(UIKit)
 import UIKit
 
-/// Add only in test builds to UIActivityViewController.applicationActivities.
-/// UIKit resolves the sender's items for this destination before calling prepare.
+/// A share destination a test build adds to its real share sheet's
+/// `applicationActivities`, keeping the app's share action; release builds leave it out.
+/// It takes `UIImage`, image `Data` and `String` items, which UIKit resolves before
+/// `prepare`; other items and installed destinations need their own receiver.
 @MainActor
 public final class LocalShareDestination: UIActivity, @unchecked Sendable {
     override public var activityType: UIActivity.ActivityType? {

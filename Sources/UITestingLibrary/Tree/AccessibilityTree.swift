@@ -88,7 +88,8 @@ public enum Key: Sendable, Hashable, CaseIterable, ExpressibleByExtendedGrapheme
     }
 }
 
-/// A key held while another is pressed, as user-event's `{Meta>}` holds one.
+/// A key held while another is pressed, as user-event's `{Meta>}` holds one. With Shift,
+/// Home, End and the arrows select as they move.
 public enum Modifier: Sendable, Hashable, CaseIterable {
     case command, shift, option, control
 }

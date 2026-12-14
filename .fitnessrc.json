@@ -15,7 +15,6 @@
       "changelog/**",
       ".github/**",
       "AGENTS.md",
-      "docs/usage.md",
       "version.txt"
     ]
   },

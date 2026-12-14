@@ -1,8 +1,19 @@
 import UITestingLibrary
 import XCTest
 
-/// A separate UI-test process for system UI, such as a share sheet, no in-process action reaches.
-/// Hosted tests keep using Screen.
+/// Drives system UI, such as a share sheet, from an iOS UI-test target that links
+/// `UITestingLibrarySystem`; hosted tests keep using Screen. Run its tests serially, and shut
+/// down each simulator you boot, even after a failure:
+///
+/// ```swift
+/// let session = SystemSession(bundleIdentifier: "org.example.App", timeout: 10)
+/// session.launch(arguments: ["--test-share-destination"])
+/// defer { session.close() }
+/// try session.taps(.button("Share"))
+/// let delivery = try session.receivesShare()
+/// try delivery.check(message: "Alex's card", containing: ["Taylor"], excluding: ["Morgan"])
+/// try session.dismissShare()
+/// ```
 @MainActor
 public final class SystemSession {
     public let application: XCUIApplication
@@ -22,6 +33,8 @@ public final class SystemSession {
     /// Stops only this session's app. The caller owns simulator shutdown.
     public func close() { application.terminate() }
 
+    /// Finds the one element `query` names, as a hosted test does. XCTest exposes control
+    /// roles and the selected state, but no heading trait.
     public func sees(
         _ query: Query, file: StaticString = #filePath, line: UInt = #line
     ) throws -> XCUIElement {
@@ -76,6 +89,7 @@ public final class SystemSession {
         if direction == .down { container.swipeUp() } else { container.swipeDown() }
     }
 
+    /// A failure that keeps the test's line, with every element read and its enabled state.
     public func failure(_ message: String, file: StaticString, line: UInt) -> Failure {
         let snapshot = elements()
         return Failure(

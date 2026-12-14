@@ -1,7 +1,39 @@
 import SwiftUI
 
-/// A root view drawn in a key window of the host app. Rendering another screen closes it,
-/// and closing runs the canary (ADR 0005, ADR 0004).
+/// A root view drawn in a key window of the app hosting the test target; rendering another
+/// closes it (ADR 0005). Suites that render run serialized on the main actor, and closing
+/// runs the canary (ADR 0004):
+///
+/// ```yaml
+/// # project.yml for XcodeGen. In a checked-in Xcode project, add the same URL with
+/// # File > Add Package Dependencies, Up to Next Major Version from 1.0.0. Both work for
+/// # iOS and macOS apps.
+/// packages:
+///   UITestingLibrary:
+///     url: https://github.com/may-journal/apple-ui-testing-library
+///     majorVersion: 1
+/// targets:
+///   AppTests:
+///     type: bundle.unit-test
+///     dependencies:
+///       - package: UITestingLibrary
+/// ```
+///
+/// ```swift
+/// import UITestingLibrary
+///
+/// @Suite(.serialized)
+/// struct UITests {
+///     @MainActor @Suite struct Saving {
+///         @Test func savesMilk() async throws {
+///             let screen = try Screen.render { AppRoot() }
+///             let user = User(screen)
+///             // look and act here
+///             try screen.close()
+///         }
+///     }
+/// }
+/// ```
 @MainActor
 public final class Screen {
     /// The window the root view is drawn in.
@@ -16,6 +48,7 @@ public final class Screen {
     }
 
     /// Draws `content` as the app's root at `size` and `look`, closing any screen still open.
+    /// Pass `size: .pad` for an iPad layout.
     public static func render<Content: View>(
         size: ScreenSize = .phone, look: Look = .system,
         file: StaticString = #filePath, line: UInt = #line,
@@ -37,7 +70,8 @@ public final class Screen {
         }
     }
 
-    /// Hides the window and releases the root, then fails if nothing was ever read.
+    /// Hides the window and releases the root, then fails if nothing was ever read, since an
+    /// empty read proved nothing. It also closes a menu left open.
     public func close(
         file: StaticString = #filePath, line: UInt = #line
     ) throws {

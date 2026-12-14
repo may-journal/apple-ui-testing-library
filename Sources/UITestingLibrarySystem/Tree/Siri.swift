@@ -19,12 +19,14 @@ public struct SiriAnswer: Sendable {
     }
 }
 
-/// A setup failure is distinct from an observed answer that fails the app assertion.
+/// A setup failure is distinct from an observed answer that fails the app assertion. Each
+/// carries the phrase, the text seen and the test line.
 public struct SiriFailure: Error, CustomStringConvertible {
     public enum Kind: Sendable, Equatable {
         /// Empty transcript or unsupported runner: no answer can be checked.
         case setup
-        /// Unexpected text whose source could be Siri, setup, routing, or the app.
+        /// Unexpected text whose source could be Siri, setup, routing, or the app. It proves
+        /// no intent ran.
         case indeterminate
         /// Forbidden text in an answer whose expected transcript was already found.
         case response
@@ -72,8 +74,21 @@ public struct SiriTranscript: Sendable {
 }
 
 extension SystemSession {
-    /// Sends recognized speech through Siri, then waits for the expected visible answer.
-    /// This needs an iOS UI test runner with Siri and the app's shortcuts installed.
+    /// Sends recognized speech through Siri, then waits for the expected visible answer,
+    /// read from the screen without recording audio (ADR 0008). This needs an iOS UI test
+    /// runner with Siri and the app's shortcuts installed:
+    ///
+    /// ```swift
+    /// // On a prepared iOS device, Siri is on in the phrase's language, with a network and
+    /// // an account if it needs them. Activation itself can fail before any answer is read.
+    /// let session = SystemSession(bundleIdentifier: "org.example.app", timeout: 20)
+    /// // Launching registers the app's App Shortcuts.
+    /// session.launch()
+    /// defer { session.close() }
+    /// let answer = try session.askSiri(
+    ///     "Who did I draw in Example", expecting: "Morgan drew Riley.")
+    /// try answer.excludes("Casey drew Morgan")
+    /// ```
     public func askSiri(
         _ phrase: String, expecting answer: String,
         file: StaticString = #filePath, line: UInt = #line

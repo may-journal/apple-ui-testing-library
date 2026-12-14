@@ -1,5 +1,13 @@
-/// How a test names an element, in the priority a person finds it (ADR 0002).
-/// It ports Testing Library's guiding principles, credited to Kent Dodds and its maintainers.
+/// How a test names an element, ranked as a person finds it, after Testing Library by Kent
+/// Dodds and team (ADR 0002). Pick the first kind that fits; a look or act needs exactly
+/// one match on screen:
+///
+/// ```swift
+/// try await user.sees(.button("Save"))
+/// try await user.sees(.role(.heading, "Groceries"))
+/// try await user.sees(.text("Milk"))
+/// try await user.sees(.identifier("add-bottom"))
+/// ```
 public enum Query: Sendable, Equatable, CustomStringConvertible {
     /// A role and its exact label, which comes first.
     case role(Role, String)
