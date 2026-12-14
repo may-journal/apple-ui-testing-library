@@ -2,6 +2,13 @@
 
 ## Changes
 
+## [1.7.6](https://github.com/may-journal/apple-ui-testing-library/compare/v1.7.5...v1.7.6) (2026-12-14)
+
+
+### Bug Fixes
+
+* **scrolls:** fail at once when nothing on the settled screen scrolls ([#144](https://github.com/may-journal/apple-ui-testing-library/issues/144)) ([ba324e3](https://github.com/may-journal/apple-ui-testing-library/commit/ba324e3ba87acca237383059875191e0d451bfde))
+
 ## [1.7.5](https://github.com/may-journal/apple-ui-testing-library/compare/v1.7.4...v1.7.5) (2026-12-14)
 
 
