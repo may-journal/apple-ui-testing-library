@@ -25,8 +25,8 @@ extension User {
             let node = try await actionable(query, SourceLocation(file: file, line: line))
             guard Backend.activate(node, in: screen.window) else {
                 throw failure(
-                    "Tapping \(query) did nothing. A control that opens system UI needs a touch "
-                        + "tool; see the README",
+                    "Tapping \(query) did nothing. A control that opens system UI needs a "
+                        + "SystemSession; see its doc comment",
                     SourceLocation(file: file, line: line))
             }
             _ = await wait.settle(screen)

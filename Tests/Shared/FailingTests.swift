@@ -55,6 +55,16 @@ extension UITestingLibraryTests {
             try screen.close()
         }
 
+        @Test func test0005_7() async throws {
+            let screen = try Screen.render { InertButton() }
+            let failure = await failing { try await User(screen).taps(.button("Inert")) }
+            #expect(
+                failure?.message
+                    == "Tapping button \"Inert\" did nothing. A control that opens system UI "
+                    + "needs a SystemSession; see its doc comment")
+            try screen.close()
+        }
+
         /// The failure `look` throws, or nil when it passes.
         private func failing(_ look: () async throws -> Void) async -> Failure? {
             do {
