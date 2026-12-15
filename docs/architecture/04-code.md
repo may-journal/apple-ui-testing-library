@@ -130,12 +130,12 @@ Numbers on classes and letters on relationships match the callout table. See [02
 | 14  | [`Element`](../../Sources/UITestingLibrary/Tree/Element.swift) is what the tree reads of one element. | Queries and reports share one reading. |
 | 15  | [`Automation`](../../Sources/UITestingLibrary/Tree/Automation.swift) turns the process-wide switch on once. | SwiftUI builds its tree only while assistive technology asks ([ADR 0004](https://github.com/may-journal/apple-ui-testing-library/issues/125)). |
 | 16  | [`Key`](../../Sources/UITestingLibrary/Tree/AccessibilityTree.swift#L55) is a key a person presses. | A key names what user-event's `keyboard` names. |
-| 17  | [`Modifier`](../../Sources/UITestingLibrary/Tree/AccessibilityTree.swift#L92) is a key held while another is pressed. | A shortcut needs its modifiers. |
+| 17  | [`Modifier`](../../Sources/UITestingLibrary/Tree/AccessibilityTree.swift#L93) is a key held while another is pressed. | A shortcut needs its modifiers. |
 | 18  | [`ScrollDirection`](../../Sources/UITestingLibrary/Tree/AccessibilityTree.swift#L48) is which way a person scrolls. | A scroll names its direction. |
-| 19  | [`SwipeDirection`](../../Sources/UITestingLibrary/Tree/AccessibilityTree.swift#L97) is which way a person swipes a row. | A swipe shows leading or trailing actions. |
-| 20  | [`AdjustDirection`](../../Sources/UITestingLibrary/Tree/AccessibilityTree.swift#L103) is which way a person adjusts a slider or stepper. | An adjust steps a value up or down. |
-| 21  | [`PinchDirection`](../../Sources/UITestingLibrary/Tree/AccessibilityTree.swift#L110) is which way a person pinches. | A pinch zooms in or out. |
-| 22  | [`DragSpeed`](../../Sources/UITestingLibrary/Tree/AccessibilityTree.swift#L124) is how fast a person drags by a distance. | A drag comes to rest or flicks. |
+| 19  | [`SwipeDirection`](../../Sources/UITestingLibrary/Tree/AccessibilityTree.swift#L98) is which way a person swipes a row. | A swipe shows leading or trailing actions. |
+| 20  | [`AdjustDirection`](../../Sources/UITestingLibrary/Tree/AccessibilityTree.swift#L104) is which way a person adjusts a slider or stepper. | An adjust steps a value up or down. |
+| 21  | [`PinchDirection`](../../Sources/UITestingLibrary/Tree/AccessibilityTree.swift#L111) is which way a person pinches. | A pinch zooms in or out. |
+| 22  | [`DragSpeed`](../../Sources/UITestingLibrary/Tree/AccessibilityTree.swift#L125) is how fast a person drags by a distance. | A drag comes to rest or flicks. |
 | A   | `User` uses `Screen`. | The code makes this dependency. |
 | B   | `User` calls `Wait`. | The code makes this dependency. |
 | C   | `User` uses `Element`. | The code makes this dependency. |

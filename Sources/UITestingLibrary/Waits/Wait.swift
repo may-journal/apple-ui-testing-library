@@ -7,6 +7,8 @@ public struct Wait: Sendable, Equatable {
     public let deadline: Duration
     /// How long the tree rests between reads.
     static let pause = Duration.milliseconds(50)
+    /// How long the screen stays the same before a scroll with nothing to move gives up.
+    static let quiet = Duration.milliseconds(250)
 
     public init(deadline: Duration = .seconds(5)) {
         self.deadline = deadline

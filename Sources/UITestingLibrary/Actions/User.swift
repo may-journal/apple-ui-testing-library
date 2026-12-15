@@ -7,12 +7,23 @@ public struct User {
     /// How long each look or act may take.
     public let wait: Wait
 
+    /// A user of `screen` whose every look and act polls up to `deadline`:
+    ///
+    /// ```swift
+    /// let user = User(screen, deadline: .seconds(3))
+    /// try await user.sees(.text("Loaded"))
+    /// try await user.doesNotSee(.text("Loading"))
+    /// ```
     public init(_ screen: Screen, deadline: Duration = .seconds(5)) {
         self.screen = screen
         wait = Wait(deadline: deadline)
     }
 
     /// Reads the screen once it settles: every element on screen, in VoiceOver's order.
+    ///
+    /// ```swift
+    /// #expect(await user.reads().map(\.spoken).contains("Milk"))
+    /// ```
     public func reads() async -> [Element] {
         await Timing.measure(.reads) { await wait.settle(screen).onScreen }
     }

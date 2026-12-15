@@ -2,6 +2,20 @@
 
 ## Changes
 
+## [1.7.6](https://github.com/may-journal/apple-ui-testing-library/compare/v1.7.5...v1.7.6) (2026-12-14)
+
+
+### Bug Fixes
+
+* **scrolls:** fail at once when nothing on the settled screen scrolls ([#144](https://github.com/may-journal/apple-ui-testing-library/issues/144)) ([ba324e3](https://github.com/may-journal/apple-ui-testing-library/commit/ba324e3ba87acca237383059875191e0d451bfde))
+
+## [1.7.5](https://github.com/may-journal/apple-ui-testing-library/compare/v1.7.4...v1.7.5) (2026-12-14)
+
+
+### Bug Fixes
+
+* **fitness:** fix main for the whole-repo markdown-allowlist check ([#163](https://github.com/may-journal/apple-ui-testing-library/issues/163)) ([17c7e69](https://github.com/may-journal/apple-ui-testing-library/commit/17c7e69f3d3bbf8008ce112e91f0b85838fe61b7))
+
 ## [1.7.4](https://github.com/may-journal/apple-ui-testing-library/compare/v1.7.3...v1.7.4) (2026-11-30)
 
 

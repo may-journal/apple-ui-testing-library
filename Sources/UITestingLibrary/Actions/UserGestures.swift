@@ -4,6 +4,16 @@ import CoreGraphics
 /// as a person holds, swipes, drags, adjusts and pinches. Each finds its element, acts through the
 /// platform's own entry point, in process, and waits for the screen to settle after
 /// (ADR 0011).
+///
+/// ```swift
+/// try await user.doubleTaps(.text("Photo"))
+/// try await user.longPresses(.text("Note"))
+/// try await user.swipes(.left, .text("Milk"))
+/// try await user.drags(.text("Milk"), to: .text("Basket"))
+/// try await user.adjusts(.up, .role(.adjustable, "Volume"))
+/// try await user.hovers(.text("Card"))
+/// try await user.pinches(.in, .text("Map"))
+/// ```
 extension User {
     /// Double-taps the element `query` finds, as user-event's `dblClick(element)` does: one
     /// double tap, never two taps. It needs a pointer, so on iOS it runs where the app runs
@@ -41,8 +51,9 @@ extension User {
         }
     }
 
-    /// Swipes the element `query` finds, where a list row shows its swipe actions. Any
-    /// other element is flicked 100 points, as `drags(_:by:speed:)` flicks it.
+    /// Swipes the element `query` finds, where a list row shows its swipe actions, and flicks
+    /// any other 100 points as `drags(_:by:speed:)` does. A Mac app's list shows swipe actions
+    /// only for a trackpad's touches, so there a row's swipe fails, saying so.
     public func swipes(
         _ direction: SwipeDirection, _ query: Query,
         file: StaticString = #filePath, line: UInt = #line
@@ -66,7 +77,12 @@ extension User {
     }
 
     /// Drags the element `query` finds onto the one `target` finds, as a press, a move and a
-    /// release do. The drag never leaves the process.
+    /// release do, never leaving the process. On iOS, a row's reorder handle dragged onto
+    /// another's moves the row in edit mode:
+    ///
+    /// ```swift
+    /// try await user.drags(.button("Reorder Eggs"), to: .button("Reorder Bread"))
+    /// ```
     public func drags(
         _ query: Query, to target: Query,
         file: StaticString = #filePath, line: UInt = #line

@@ -38,3 +38,8 @@ failures
       1. WHEN I look for it
          1. THEN the failure names my line
          2. THEN the failure lists the screen
+7. Says where to drive system UI
+   1. GIVEN Developer has a control a tap does nothing to
+      1. WHEN I tap it
+         1. THEN it fails saying the tap did nothing
+         2. THEN it names SystemSession for system UI

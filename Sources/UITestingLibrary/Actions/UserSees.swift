@@ -43,6 +43,10 @@ extension User {
     /// Watches the screen for `duration` and fails as soon as anything matches `query`,
     /// where `doesNotSee` returns once the match is gone (ADR 0010). A screen that only
     /// ever read empty fails, because it proved nothing (ADR 0004).
+    ///
+    /// ```swift
+    /// try await user.neverSees(.button("Retry"), for: .seconds(2))
+    /// ```
     public func neverSees(
         _ query: Query, for duration: Duration,
         file: StaticString = #filePath, line: UInt = #line
@@ -69,8 +73,13 @@ extension User {
         }
     }
 
-    /// Waits until the system share sheet is up over the app. It draws outside the app's
-    /// tree, so this finds only that it opened; the usage guide shows System UI (ADR 0010).
+    /// Waits until the system share sheet is up over the app (ADR 0010). It draws outside
+    /// the app's tree, so this never reads it; a `SystemSession` drives it.
+    ///
+    /// ```swift
+    /// try await user.taps(.button("Share"))
+    /// try await user.seesShareSheet()
+    /// ```
     public func seesShareSheet(
         file: StaticString = #filePath, line: UInt = #line
     ) async throws {
@@ -85,6 +94,12 @@ extension User {
 
     /// Runs `action` while timing the main thread, and fails if it went `limit` or longer
     /// without answering, naming the longest stall (ADR 0010).
+    ///
+    /// ```swift
+    /// try await user.staysResponsive(under: .milliseconds(500)) {
+    ///     try await user.taps(.button("Share"))
+    /// }
+    /// ```
     public func staysResponsive(
         under limit: Duration,
         file: StaticString = #filePath, line: UInt = #line,

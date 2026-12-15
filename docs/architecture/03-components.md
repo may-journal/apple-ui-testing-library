@@ -120,7 +120,7 @@ Numbers on nodes and letters on arrows match the callout table; the code is in [
 | C   | The test renders its app root, then acts, looks and waits. | One screen per test ([ADR 0005](https://github.com/may-journal/apple-ui-testing-library/issues/126)). |
 | D   | A system test opens a session on the launched app. | System tests see what a person sees. |
 | E   | A user waits on conditions and reads its screen. | Every act happens on one rendered screen. |
-| F   | A wait polls the screen, as [Wait](../../Sources/UITestingLibrary/Waits/Wait.swift#L42) does. | A wait reads the same tree the user acts on. |
+| F   | A wait polls the screen, as [Wait](../../Sources/UITestingLibrary/Waits/Wait.swift#L44) does. | A wait reads the same tree the user acts on. |
 | G   | The calls walk the tree, run queries, and print reports. | The tree is the one source of what a person perceives. |
 | H   | The tree reads the screen's window, and the canary fails the screen that read nothing. | These are the back references worth cutting. |
 | I   | Reports print the tree, as [ScreenReport](../../Sources/UITestingLibrary/Reports/ScreenReport.swift#L25) does. | A failure shows the screen as a person hears it. |

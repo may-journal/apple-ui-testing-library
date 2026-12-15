@@ -88,7 +88,8 @@ public enum Key: Sendable, Hashable, CaseIterable, ExpressibleByExtendedGrapheme
     }
 }
 
-/// A key held while another is pressed, as user-event's `{Meta>}` holds one.
+/// A key held while another is pressed, as user-event's `{Meta>}` holds one. With Shift,
+/// Home, End and the arrows select as they move.
 public enum Modifier: Sendable, Hashable, CaseIterable {
     case command, shift, option, control
 }
@@ -145,6 +146,16 @@ enum MoveOutcome {
     /// The pointer found nothing to press: the element draws no frame, or the window has no
     /// view that hears the pointer.
     case unheard
+}
+
+/// How a scroll went.
+enum ScrollOutcome {
+    /// A page taller than its view moved.
+    case scrolled
+    /// Every scroll view on screen shows all its content, so none can move.
+    case fits
+    /// Nothing on screen is a scroll view.
+    case noPage
 }
 
 /// A trackpad gesture's phase, as Quartz numbers it in a gesture event.
