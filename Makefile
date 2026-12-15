@@ -1,5 +1,5 @@
-# Repo tasks. Run: make fitness, make requirements, make requirements-coverage,
-# make requirements-timing, and opt in to make requirements-e2e
+# Repo tasks. Run: make fitness, make requirements, make requirements-simulator,
+# make requirements-coverage, make requirements-timing, and opt in to make requirements-e2e
 #
 # How the requirements targets work: docs/architecture/04-code.md, Tests. Their logic lives
 # in scripts/, so this file holds only variables and calls.
@@ -9,6 +9,13 @@ PROJECT = UITestingLibrary.xcodeproj
 DERIVED_DATA = .build/DerivedData
 IOS_DESTINATION = platform=macOS,variant=Designed for iPad
 MAC_DESTINATION = platform=macOS
+# The device requirements-simulator creates, on the newest iOS runtime installed.
+SIMULATOR_TYPE ?= iPhone 17
+# The tests that need a finger, which only a Simulator makes in process: a drag, a double tap
+# and a menu control's tap.
+SIMULATOR_SUITE = UITestingLibraryTests/UITestingLibraryTests
+SIMULATOR_TESTS = $(SIMULATOR_SUITE)/Touching $(SIMULATOR_SUITE)/Gesturing/test0011_1() \
+	$(SIMULATOR_SUITE)/Acting/test0003_7()
 XCODEBUILD = xcodebuild -project $(PROJECT) -derivedDataPath $(DERIVED_DATA)
 # YES only under requirements-coverage, whose script reads PROFILE_DATA after each run.
 CODE_COVERAGE ?= NO
@@ -24,10 +31,10 @@ run-hosted-tests = $(XCODEBUILD) build-for-testing -scheme $(1) -destination '$(
 	&& $(XCODEBUILD) test-without-building -scheme $(1) -destination '$(2)' \
 	-enableCodeCoverage $(CODE_COVERAGE) -collect-test-diagnostics never
 
-export PROJECT SIMULATOR_ID COVERAGE_DIR PROFILE_DATA LIBRARY_SOURCES IOS_TEST_BINARY MAC_TEST_BINARY
+export PROJECT DERIVED_DATA SIMULATOR_TYPE SIMULATOR_ID COVERAGE_DIR PROFILE_DATA LIBRARY_SOURCES IOS_TEST_BINARY MAC_TEST_BINARY
 
 .PHONY: hooks fitness format generate requirements requirements-ios requirements-mac \
-	requirements-coverage requirements-timing requirements-e2e
+	requirements-simulator requirements-coverage requirements-timing requirements-e2e
 
 # Use the org-synced hooks in .fitness-hooks (see .github/fitness-setup.md once synced).
 hooks:
@@ -45,8 +52,8 @@ format:
 generate:
 	xcodegen generate --quiet
 
-# Build and run the hosted test bundles on both platforms.
-requirements: requirements-ios requirements-mac
+# Build and run the hosted test bundles on both platforms, then the touch tests on a Simulator.
+requirements: requirements-ios requirements-mac requirements-simulator
 
 # Only the iOS targets sign with a team, so only this run may update provisioning.
 requirements-ios: XCODEBUILD += -allowProvisioningUpdates
@@ -55,6 +62,10 @@ requirements-ios: generate
 
 requirements-mac: generate
 	$(call run-hosted-tests,TestHostMac,$(MAC_DESTINATION))
+
+# Run the touch tests on an iOS Simulator the script creates, then deletes, even on failure.
+requirements-simulator: generate
+	scripts/requirements-simulator.sh $(foreach test,$(SIMULATOR_TESTS),'-only-testing:$(test)')
 
 # Opt-in system tests on a shut-down simulator you own: make requirements-e2e SIMULATOR_ID=<UDID>.
 requirements-e2e: generate

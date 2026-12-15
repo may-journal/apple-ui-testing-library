@@ -2,8 +2,8 @@
 import ObjectiveC
 import UIKit
 
-/// Drives UIKit beyond a tap, with VoiceOver's own entry points first. A double tap and a
-/// hover need the pointer, which a Mac running the iOS app sends in process (ADR 0011).
+/// Drives UIKit beyond a tap, with VoiceOver's own entry points first. A double tap takes a
+/// Mac's pointer or a Simulator's finger, and a hover only the pointer (ADR 0011, 0012).
 extension Backend {
     /// Moves the scene's Mac window off every display, so nothing a test draws shows on
     /// screen. An iPhone or iPad has no other place to draw, so there it stays.
@@ -17,10 +17,11 @@ extension Backend {
         MacWindow.current?.isOffScreen ?? false
     }
 
-    /// Clicks the middle of the element twice, which the iOS app hears as a double tap.
-    /// Returns whether the app runs on a Mac, where events can be made in process.
+    /// Clicks or taps the middle of the element twice, which the iOS app hears as a double
+    /// tap. Returns whether the app runs on a Mac or a Simulator, where events can be made in
+    /// process.
     static func doubleTap(_ node: Node, in window: HostWindow) async -> Bool {
-        guard let mac = MacWindow.current else { return false }
+        guard let mac = MacWindow.current else { return await touchDoubleTap(node, in: window) }
         let point = mac.point(for: node.element.frame, in: window.window)
         // A person's presses and releases come a run loop turn apart, at least; sent together,
         // the app hears two taps.
@@ -28,6 +29,24 @@ extension Backend {
             mac.send(mac.mouse(.leftDown, at: point, clicks: clicks))
             await Task.yield()
             mac.send(mac.mouse(.leftUp, at: point, clicks: clicks))
+            await Task.yield()
+        }
+        return true
+    }
+
+    /// Taps the middle of the element twice with one finger, the second tap counting as the
+    /// second in a row. Whether each touch reached the app.
+    private static func touchDoubleTap(_ node: Node, in window: HostWindow) async -> Bool {
+        let frame = node.element.frame
+        let point = window.window.convert(CGPoint(x: frame.midX, y: frame.midY), from: nil)
+        let (down, gap) = (0.05, 0.15)
+        Finger.startGesture(lasting: gap + down)
+        for tap in 1...2 {
+            let time = Double(tap - 1) * gap
+            guard let finger = Finger(at: point, in: window.window, tapCount: tap, time: time)
+            else { return false }
+            await Task.yield()
+            guard finger.lift(at: point, time: time + down) else { return false }
             await Task.yield()
         }
         return true

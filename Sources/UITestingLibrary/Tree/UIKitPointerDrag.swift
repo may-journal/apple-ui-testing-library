@@ -1,15 +1,17 @@
 #if canImport(UIKit)
 import UIKit
 
-/// Drags an element by a distance as a Mac's mouse does, where the iOS app runs on a Mac.
-/// The scene's input view takes a press, moves and a release made in process (ADR 0011).
+/// Drags an element by a distance as a Mac's mouse or a Simulator's finger does. Each press,
+/// move and release is made in process (ADR 0011, 0012).
 extension Backend {
     /// Presses the middle of the element, moves by `offset` at `speed` and lets go. A slow
     /// drag ends on a still move, and a flick lets go mid-move.
     static func drag(
         _ node: Node, by offset: CGVector, _ speed: DragSpeed, in window: HostWindow
     ) async -> MoveOutcome {
-        guard let mac = MacWindow.current else { return .noPointer }
+        guard let mac = MacWindow.current else {
+            return await touchDrag(node, by: offset, speed, in: window.window)
+        }
         let frame = node.element.frame
         func point(_ progress: CGFloat) -> CGPoint {
             mac.point(
@@ -24,6 +26,39 @@ extension Backend {
             await Task.yield()
         }
         heard = mac.press(.leftUp, at: point(1)) && heard
+        await Task.yield()
+        return heard ? .moved : .unheard
+    }
+
+    /// Puts a finger on the element's middle, moves it by `offset` at `speed`, and lifts it.
+    /// Each move carries its time, so a recognizer reads the speed without a wait.
+    private static func touchDrag(
+        _ node: Node, by offset: CGVector, _ speed: DragSpeed, in window: UIWindow
+    ) async -> MoveOutcome {
+        let frame = node.element.frame
+        func point(_ progress: CGFloat) -> CGPoint {
+            window.convert(
+                CGPoint(x: frame.midX + offset.dx * progress, y: frame.midY + offset.dy * progress),
+                from: nil)
+        }
+        let moves = speed.moves
+        let end = moves.last?.time ?? 0
+        Finger.startGesture(lasting: end)
+        guard TouchCalls.shared != nil else { return .noPointer }
+        guard window.hitTest(point(0), with: nil) != nil,
+            let finger = Finger(at: point(0), in: window, time: 0)
+        else { return .unheard }
+        await Task.yield()
+        var (reached, heard): (CGFloat, Bool) = (0, true)
+        for move in moves {
+            let sent =
+                move.progress == reached
+                ? finger.rest(time: move.time)
+                : finger.move(to: point(move.progress), time: move.time)
+            (reached, heard) = (move.progress, sent && heard)
+            await Task.yield()
+        }
+        heard = finger.lift(at: point(1), time: end) && heard
         await Task.yield()
         return heard ? .moved : .unheard
     }

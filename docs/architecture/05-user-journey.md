@@ -41,7 +41,7 @@ flowchart TB
     find(5 Find by role and label<br/>Req 0002):::action
     match[(6 How many match?<br/>Req 0002)]:::system
     missing[7 Fails with the screen report<br/>Req 0005]:::screen
-    act(8 Tap, hold, scroll, go back, type, press keys, clear, swipe, drag, adjust, hover, pinch<br/>Req 0003, 0006, 0009, 0011, 0012, 0013):::action
+    act(8 Tap, hold, scroll, go back, type, press keys, clear, swipe, drag, adjust, hover, pinch<br/>Req 0003, 0006, 0009, 0011, 0012, 0013, 0014):::action
     settle[(9 Wait until settled<br/>Req 0004)]:::system
     sees(10 Sees the result<br/>Req 0004, 0006, 0010):::action
     close(11 Close the screen<br/>Req 0001):::action
@@ -96,7 +96,7 @@ Numbers match the callout table. See [03-components.md](03-components.md) and [0
 | 5   | Find by role and label: A query resolves against the current tree. | Action | Role and label first ([ADR 0002](https://github.com/may-journal/apple-ui-testing-library/issues/123)). |
 | 6   | How many match?: One, none, or many, polled up to the deadline. | System | An ambiguous match is a failure, as in Testing Library. |
 | 7   | Fails with the screen report: Names the query, then lists what is on and off screen. | Screen | The fix starts from what a person hears. |
-| 8   | Tap, hold, scroll, go back, type, press keys, clear, swipe, drag, adjust, hover, pinch: Acts through activation, custom actions, scrolling, escape, the keyboard and its keys, the clipboard, or pointer events made in process. A disabled control fails the act, and so does a scroll when nothing on the settled screen scrolls. | Action | VoiceOver's own entry points ([ADR 0007](https://github.com/may-journal/apple-ui-testing-library/issues/128)). |
+| 8   | Tap, hold, scroll, go back, type, press keys, clear, swipe, drag, adjust, hover, pinch: Acts through activation, custom actions, scrolling, escape, the keyboard and its keys, the clipboard, or pointer or touch events made in process. A disabled control fails the act, and so does a scroll when nothing on the settled screen scrolls. | Action | VoiceOver's own entry points ([ADR 0007](https://github.com/may-journal/apple-ui-testing-library/issues/128)). |
 | 9   | Wait until settled: Lets the main run loop go idle twice, then reads once, with animations off. | System | No sleeps ([ADR 0003](https://github.com/may-journal/apple-ui-testing-library/issues/124)). |
 | 10  | Sees the result: Waits until the expected element shows, or stays gone, and reads its enabled state. It can also watch for a set time, time stalls, or find the share sheet. | Action | The claim is about the screen. |
 | 11  | Close the screen: Hides the window and releases the root. | Action | The next test gets a fresh window ([ADR 0005](https://github.com/may-journal/apple-ui-testing-library/issues/126)). |
