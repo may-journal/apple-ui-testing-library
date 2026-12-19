@@ -6,19 +6,38 @@ import UIKit
 /// on an item runs it and closes the menu.
 extension Backend {
     /// Remembers the menu interaction of the control under the element, so the next read
-    /// can ask for its menu. A disabled control opens nothing, and the result says whether
-    /// this opened the menu.
+    /// can ask for its menu. A disabled control opens nothing; the result says whether this
+    /// opened the menu.
     static func opensMenu(under object: NSObject, in window: UIWindow) -> Bool {
-        let point = window.convert(object.accessibilityActivationPoint, from: nil)
-        var view = window.hitTest(point, with: nil)
-        while let current = view, !(current is UIControl) { view = current.superview }
-        guard let control = view as? UIControl, control.isEnabled,
-            control.isContextMenuInteractionEnabled
-        else { return false }
+        guard let control = menuControl(under: object, in: window) else { return false }
         OpenMenu.shared.opening(control.contextMenuInteraction)
         guard control.showsMenuAsPrimaryAction else { return false }
         control.performPrimaryAction()
         return true
+    }
+
+    /// Taps the menu control under the element with a finger, on an iOS Simulator, when
+    /// nothing else answered its press. Whether each touch reached the app.
+    static func tapsMenuControl(under object: NSObject, in window: UIWindow) -> Bool {
+        guard let control = menuControl(under: object, in: window) else { return false }
+        let point = window.convert(object.pressPoint, from: nil)
+        let down = 0.05
+        Finger.startGesture(lasting: down)
+        guard let finger = Finger(at: point, in: window, time: 0),
+            finger.lift(at: point, time: down)
+        else { return false }
+        OpenMenu.shared.opening(control.contextMenuInteraction)
+        return true
+    }
+
+    /// The enabled control with a menu under the element, if any.
+    private static func menuControl(under object: NSObject, in window: UIWindow) -> UIControl? {
+        var view = window.hitTest(window.convert(object.pressPoint, from: nil), with: nil)
+        while let current = view, !(current is UIControl) { view = current.superview }
+        guard let control = view as? UIControl, control.isEnabled,
+            control.isContextMenuInteractionEnabled
+        else { return nil }
+        return control
     }
 
     /// The items of the open menu, in order, or nil when no menu is open.
@@ -74,6 +93,16 @@ extension Backend {
     /// Closes the open menu, if any, without choosing an item.
     static func closeMenu() {
         OpenMenu.shared.close()
+    }
+}
+
+extension NSObject {
+    /// Where a press lands: the activation point, or the frame's middle while SwiftUI has yet
+    /// to work the point out.
+    var pressPoint: CGPoint {
+        let point = accessibilityActivationPoint
+        guard !point.x.isFinite || !point.y.isFinite else { return point }
+        return CGPoint(x: accessibilityFrame.midX, y: accessibilityFrame.midY)
     }
 }
 

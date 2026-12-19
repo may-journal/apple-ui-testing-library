@@ -188,7 +188,7 @@ Numbers on classes and letters on relationships match the callout table. See [02
 | Act outcome | done; nothing to act on; not actionable; did nothing. Each failure names the query and prints the report. |
 | Key | enter; end; home; escape; tab; delete; arrows; any character; each with modifiers. A shortcut or menu command answers first. Otherwise a key needs a field being edited, and fails "No field is being edited, and no shortcut answers" at the deadline. `clears` and `selectsAll` find their field and edit it first. |
 | Clipboard | kept; put back. The first copy, cut or paste keeps what the clipboard holds. Closing the screen puts it back. |
-| Gesture | done; no menu; no drag; refused; unchanged; no pointer; nothing to press. Each failure names the query. A swipe on a Mac's list fails, saying it needs a trackpad. A swipe on anything but a list row flicks it. |
+| Gesture | done; no menu; no drag; refused; unchanged; no pointer; nothing to press. Each failure names the query. "No pointer" comes only where neither a Mac's pointer nor a Simulator's finger runs in process. A swipe on a Mac's list fails, saying it needs a trackpad. A swipe on anything but a list row flicks it. |
 | Window | off every display; on a display, see-through. The iOS app's scene window comes onto a display, see-through, only for a hover or a pinch. A drag by a distance keeps it off. |
 | Watch | held for its set time; failed at the first miss. `neverSees` fails on the first match, or a screen that only read empty. `staysResponsive` fails on a stall at or over its limit. |
 | Share sheet | up; not up. `seesShareSheet` waits for the sheet's controller over the window and never reads its contents. |
@@ -207,6 +207,7 @@ One Swift package, iOS 26 and macOS 26 and later, Swift 6 with complete strict c
 | Platform | How it runs |
 | -------- | ----------- |
 | iOS, Designed for iPad | Hosted tests in the iOS app's process, running natively on this Mac through the UIKit backend, with no simulator boot. The Mac draws an alert natively and hides UIKit's copy, so the backend reads that copy and presses its buttons through the alert. It draws a control's menu natively too: the backend reads the items from UIKit's visible menu once, then closes the Mac's menu by name. A navigation bar's menu button answers no activation, so the backend runs its primary action, which opens the menu. A text size reaches the root, so a layout that reads it changes, but the Mac draws text at one size whatever the setting. The scene's Mac window moves off every display and takes pointer events made in process. |
+| iOS Simulator | The iOS bundle's touch tests ([ADR 0012](https://github.com/may-journal/apple-ui-testing-library/issues/172)), run by `make requirements-simulator` on a Simulator it creates and deletes. A Simulator needs no certificate, profile or Apple account. A drag, a double tap and a press on a menu control that nothing else answers send a finger's touch in process: the window hit-tests it, and its gesture recognizers, SwiftUI's included, hear it as a real finger's. A hover and a pinch still need a Mac and fail, saying so. |
 | Mac | Hosted tests in a Mac app's process, through the AppKit backend, with no simulator boot. A pressed menu control's menu tracks in its own run loop mode, so the backend reads it from the tracking menu. A navigation stack's items live in the window's toolbar, which the backend reads before the content. The window keeps the test's size, so no toolbar item hides in an overflow menu. A text size reaches the root as an environment value; text draws at one size here too. The window sits off every display and counts as key, so the app never comes forward. |
 
 ## Repo tree (outline)
@@ -228,13 +229,13 @@ apple-ui-testing-library/
 ├── TestHost/               # TestHostApp.swift and Fixtures/, shared by both hosts
 ├── Tests/
 │   ├── Shared/                    # both bundles: one test per platform-neutral acceptance
-│   ├── UITestingLibraryTests/     # the iOS bundle only: the phone and iPad layouts
+│   ├── UITestingLibraryTests/     # the iOS bundle only: the phone and iPad layouts, reorders, touches
 │   ├── UITestingLibraryMacTests/  # the macOS bundle only: the Mac layout
 │   └── System/                    # the opt-in system UI-test target, scheme SystemTests
 ├── docs/
 │   ├── architecture/
 │   └── requirements/
-├── scripts/                # requirements-coverage.sh and requirements-timing.sh
+├── scripts/                # requirements-coverage.sh, requirements-simulator.sh and requirements-timing.sh
 ├── config/                 # timing-phases.json
 ├── Makefile
 ├── CHANGELOG.md
@@ -246,7 +247,7 @@ apple-ui-testing-library/
 | Concern | Rule |
 | ------- | ---- |
 | Proof | Each acceptance in `docs/requirements/` is proven by one test named for it, against a real fixture screen in `TestHost`. |
-| Run | `make requirements` builds both bundles, then runs them serialized, one test at a time, each under a time limit. Each platform runs `build-for-testing` and then `test-without-building`, so a build failure reads apart from a test failure, and no diagnostics are collected. All output goes to `.build/DerivedData` inside the checkout, so parallel checkouts never share build state. The iOS bundle runs natively on this Mac as Designed for iPad and never boots a simulator. 0001.1 keeps its phone layout, since the host controller sets a compact size class. |
+| Run | `make requirements` builds both bundles, then runs them serialized, one test at a time, each under a time limit. Each platform runs `build-for-testing` and then `test-without-building`, so a build failure reads apart from a test failure, and no diagnostics are collected. All output goes to `.build/DerivedData` inside the checkout, so parallel checkouts never share build state. The iOS bundle runs natively on this Mac as Designed for iPad and never boots a simulator. `make requirements-simulator`, part of `make requirements`, then runs requirements 0014, 0003.7 and 0011.1 on an iOS Simulator `scripts/requirements-simulator.sh` creates, and deletes it on exit, even after a failure. 0001.1 keeps its phone layout, since the host controller sets a compact size class. |
 | Coverage | `make requirements-coverage` runs both bundles with coverage on, then `scripts/requirements-coverage.sh` prints line coverage of `Sources/UITestingLibrary/` per platform and combined. Xcode leaves the package's static code out of `.xcresult` coverage, so the script reads each run's `Coverage.profdata` with `llvm-cov` against the test bundle that links the package, leaving out fixtures and tests. It keeps the per-line hits as `.lcov` files in `.build/coverage`. |
 | Timing | `make requirements-timing` runs both bundles, then `scripts/requirements-timing.sh` reads the library's signposts from the unified log since the run began. It prints one row per host and phase with the count, total and mean in milliseconds, even after a failing test. Phases nest: an act holds its settle, and a settle holds its reads. The log drops a Designed for iPad run's signpost names, so the phase comes from the code in each interval's ID. `config/timing-phases.json` maps each code to its name and mirrors `Tree/Timing.swift`. |
 | Never | Tests never read view types, view models, or private state. |

@@ -16,8 +16,8 @@ import CoreGraphics
 /// ```
 extension User {
     /// Double-taps the element `query` finds, as user-event's `dblClick(element)` does: one
-    /// double tap, never two taps. It needs a pointer, so on iOS it runs where the app runs
-    /// on a Mac.
+    /// double tap, never two taps. It needs a pointer or a finger, so on iOS it runs where the
+    /// app runs on a Mac or an iOS Simulator.
     public func doubleTaps(
         _ query: Query,
         file: StaticString = #filePath, line: UInt = #line
@@ -27,8 +27,8 @@ extension User {
             let node = try await drawn(query, "double-tap", location)
             guard await Backend.doubleTap(node, in: screen.window) else {
                 throw failure(
-                    "Double-tapping \(query) needs a pointer, which only a Mac sends in "
-                        + "process; run the iOS app on a Mac", location)
+                    "Double-tapping \(query) needs a pointer or a finger, which only a Mac or "
+                        + "an iOS Simulator sends in process; run the iOS app on either", location)
             }
             _ = await wait.settle(screen)
         }
