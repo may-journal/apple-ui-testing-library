@@ -14,6 +14,7 @@ extension Backend {
         return object.accessibilityActivate()
             || pressesAlertButton(object)
             || pressesControl(under: object, in: window.window)
+            || tapsMenuControl(under: object, in: window.window)
     }
 
     /// Presses the alert button the element shows, as a click on the Mac's native alert
@@ -32,7 +33,7 @@ extension Backend {
     }
 
     private static func pressesControl(under object: NSObject, in window: UIWindow) -> Bool {
-        let point = window.convert(object.accessibilityActivationPoint, from: nil)
+        let point = window.convert(object.pressPoint, from: nil)
         var view = window.hitTest(point, with: nil)
         while let current = view, !(current is UIControl) { view = current.superview }
         guard let control = view as? UIControl, control.isEnabled, !control.allTargets.isEmpty

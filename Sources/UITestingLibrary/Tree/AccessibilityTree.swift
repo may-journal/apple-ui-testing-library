@@ -141,7 +141,7 @@ public enum DragSpeed: Sendable, Equatable {
 enum MoveOutcome {
     /// The pointer pressed, moved and let go.
     case moved
-    /// No pointer runs in process, as on an iPhone or iPad.
+    /// No pointer or finger can be made in process, as on an iPhone or iPad.
     case noPointer
     /// The pointer found nothing to press: the element draws no frame, or the window has no
     /// view that hears the pointer.

@@ -68,7 +68,7 @@ Numbers on nodes and letters on arrows match the callout table.
 | 7   | `/usr/lib/libAccessibility.dylib`, reached with `dlopen`. | Its private `_AXSSetAutomationEnabled` makes SwiftUI build its tree ([ADR 0004](https://github.com/may-journal/apple-ui-testing-library/issues/125)). |
 | 8   | System UI outside the app's process, reached on a simulator only. | Hosted actions cannot drive it ([ADR 0008](https://github.com/may-journal/apple-ui-testing-library/issues/129), [ADR 0009](https://github.com/may-journal/apple-ui-testing-library/issues/130)). |
 | A   | The developer writes tests in their own target. | Tests live beside the app they prove. |
-| B   | `make requirements` runs the iOS hosted bundle; `make requirements-e2e` runs the system tests. | System tests are opt-in and boot a simulator. |
+| B   | `make requirements` runs the iOS hosted bundle, and its touch tests on a Simulator it creates and deletes; `make requirements-e2e` runs the system tests. | System tests are opt-in and boot a simulator. |
 | C   | `make requirements` runs the Mac hosted bundle too. | One API on both platforms. |
 | D   | The iOS hosted bundle runs in the app's process. The system test runner launches the app from its own process. | Hosted tests share the app's main thread; system tests see what a person sees. |
 | E   | The Mac hosted bundle runs in the app's process. | The same hosting a Mac consumer uses. |

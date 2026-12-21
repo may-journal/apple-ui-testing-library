@@ -7,7 +7,7 @@ here="$(cd "$(dirname "$0")" && pwd)"
 phases="$here/../config/timing-phases.json"
 
 start="$(date '+%Y-%m-%d %H:%M:%S')"
-make -k requirements
+make -k requirements-ios requirements-mac
 status=$?
 
 # Pairs each interval's begin and end by process and ID, then sums them per host and phase.
