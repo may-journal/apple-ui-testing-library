@@ -2,6 +2,13 @@
 
 ## Changes
 
+## [1.8.0](https://github.com/may-journal/apple-ui-testing-library/compare/v1.7.6...v1.8.0) (2026-12-21)
+
+
+### Features
+
+* **gestures:** drag, double tap and open menus by touch on an iOS Simulator ([#174](https://github.com/may-journal/apple-ui-testing-library/issues/174)) ([494ab1c](https://github.com/may-journal/apple-ui-testing-library/commit/494ab1c10bca29cd60e7f0ce021112dbbf1e0126))
+
 ## [1.7.6](https://github.com/may-journal/apple-ui-testing-library/compare/v1.7.5...v1.7.6) (2026-12-14)
 
 
