@@ -1,8 +1,12 @@
 # Repo tasks. Run: make fitness, make requirements, make requirements-simulator,
 # make requirements-coverage, make requirements-timing, and opt in to make requirements-e2e
 #
-# How the requirements targets work: docs/architecture/04-code.md, Tests. Their logic lives
-# in scripts/, so this file holds only variables and calls.
+# Each hosted bundle is built for testing and then run without building, so a build failure reads
+# apart from a test failure, and no diagnostics are collected. All output goes to .build/DerivedData
+# inside the checkout, so parallel checkouts never share build state. The iOS bundle runs natively on
+# this Mac as Designed for iPad and never boots a Simulator; requirements-simulator creates one for
+# the touch tests. The logic of the other targets lives in scripts/, so this file holds only
+# variables and calls.
 
 FITNESS_INSTALL = $(HOME)/.local/share/may-journal/fitness/fitness-install
 PROJECT = UITestingLibrary.xcodeproj

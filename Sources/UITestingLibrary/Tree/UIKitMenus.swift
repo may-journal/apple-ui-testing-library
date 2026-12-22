@@ -5,9 +5,9 @@ import UIKit
 /// menu. A tap opens the menu through the control's context menu interaction, and a tap
 /// on an item runs it and closes the menu.
 extension Backend {
-    /// Remembers the menu interaction of the control under the element, so the next read
-    /// can ask for its menu. A disabled control opens nothing; the result says whether this
-    /// opened the menu.
+    /// Remembers the control's menu interaction for the next read, then runs its primary action,
+    /// as a navigation bar's menu button answers no activation. A disabled control opens nothing,
+    /// and the result says whether the menu opened.
     static func opensMenu(under object: NSObject, in window: UIWindow) -> Bool {
         guard let control = menuControl(under: object, in: window) else { return false }
         OpenMenu.shared.opening(control.contextMenuInteraction)

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Prints time per host and phase from the library's signposts, run with `make requirements-timing`.
-# It names each phase from config/timing-phases.json, and docs/architecture/04-code.md, Tests, explains the rest.
+# Phases nest, so an act's time holds its settle, and a settle's time holds its reads.
 set -uo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -11,7 +11,7 @@ make -k requirements-ios requirements-mac
 status=$?
 
 # Pairs each interval's begin and end by process and ID, then sums them per host and phase.
-# The phase is the code in the high half of the ID, since the log drops the names.
+# The phase is the code in the high half of the ID, since the log drops a Designed for iPad run's signpost names.
 /usr/bin/log show --signpost --style ndjson \
   --predicate 'subsystem == "org.may-journal.ui-testing-library"' --start "$start" |
   jq -rs --slurpfile config "$phases" '
