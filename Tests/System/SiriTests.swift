@@ -8,26 +8,26 @@ final class SiriTests: XCTestCase {
 
     func test0007_1() throws {
         let session = SystemSession(
-            bundleIdentifier: "org.may-journal.ui-testing-library.TestHost", timeout: 20)
+            bundleIdentifier: SystemWords.bundleIdentifier, timeout: 20)
         session.launch()
         defer { session.close() }
-        let answer = try session.askSiri(phrase, expecting: "Morgan drew Riley.")
+        let answer = try session.askSiri(phrase, expecting: SystemWords.siriAnswer)
         try answer.excludes("Riley drew Casey")
         try answer.excludes("Casey drew Morgan")
     }
 
     func test0007_2() throws {
         let session = SystemSession(
-            bundleIdentifier: "org.may-journal.ui-testing-library.TestHost", timeout: 20)
+            bundleIdentifier: SystemWords.bundleIdentifier, timeout: 20)
         session.launch()
         defer { session.close() }
         // First prove setup works; unavailable Siri cannot satisfy this negative proof.
-        _ = try session.askSiri(phrase, expecting: "Morgan drew Riley.")
+        _ = try session.askSiri(phrase, expecting: SystemWords.siriAnswer)
         session.close()
         session.launch(arguments: ["--wrong-siri-answer"])
         let line = UInt(#line) + 2
         do {
-            _ = try session.askSiri(phrase, expecting: "Morgan drew Riley.")
+            _ = try session.askSiri(phrase, expecting: SystemWords.siriAnswer)
             XCTFail("A wrong app answer passed")
         } catch let failure as SiriFailure {
             XCTAssertEqual(failure.kind, .indeterminate)
@@ -40,7 +40,7 @@ final class SiriTests: XCTestCase {
 
     func test0007_4() throws {
         let session = SystemSession(
-            bundleIdentifier: "org.may-journal.ui-testing-library.TestHost", timeout: 20)
+            bundleIdentifier: SystemWords.bundleIdentifier, timeout: 20)
         session.launch()
         defer { session.close() }
         let question = "What is two plus two?"

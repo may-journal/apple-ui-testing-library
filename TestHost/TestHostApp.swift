@@ -18,7 +18,7 @@ struct TestHostApp: App {
 private struct HostRoot: View {
     var body: some View {
         #if canImport(UIKit)
-        if ProcessInfo.processInfo.arguments.contains("--system-sharing") {
+        if ProcessInfo.processInfo.arguments.contains(SystemWords.systemSharing) {
             SharingScreen()
         } else {
             Text("Test host")

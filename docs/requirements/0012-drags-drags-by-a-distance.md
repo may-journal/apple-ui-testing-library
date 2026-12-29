@@ -20,3 +20,7 @@ drags by a distance
    1. GIVEN Developer has a view that tells a flick from a slow drag
       1. WHEN I flick it a short way
          1. THEN it reports a flick
+3. Reports a drag in a resized window
+   1. GIVEN Developer has a view that reports its drag distance
+      1. WHEN I drag it after the window takes another size
+         1. THEN it reports that offset

@@ -20,7 +20,7 @@ extension UITestingLibraryTests {
             let screen = try Screen.render { ClearingScreen() }
             let user = User(screen)
             try await user.sees(.text("Note: Milk"))
-            try await user.clears(.role(.textField, "Note"))
+            try await user.clears(.role(.textField, Words.note))
             try await user.sees(.text("Note empty"))
             try screen.close()
         }
@@ -28,9 +28,9 @@ extension UITestingLibraryTests {
         @Test func test0009_3() async throws {
             let screen = try Screen.render { EditingScreen() }
             let user = User(screen)
-            try await user.sees(.text("Typed: Milk"))
+            try await user.sees(.text(Words.typedMilk))
             try await user.presses(.end)
-            try await user.sees(.text("Typed: Milk"))
+            try await user.sees(.text(Words.typedMilk))
             try await user.types(" bread")
             try await user.sees(.text("Typed: Milk bread"))
             try screen.close()
@@ -49,11 +49,11 @@ extension UITestingLibraryTests {
         @Test func test0009_5() async throws {
             let screen = try Screen.render { FormScreen() }
             let user = User(screen)
-            try await user.sees(.text("Editing first"))
+            try await user.sees(.text(Words.editingFirst))
             try await user.tabs()
             try await user.sees(.text("Editing second"))
             try await user.tabs(backward: true)
-            try await user.sees(.text("Editing first"))
+            try await user.sees(.text(Words.editingFirst))
             try screen.close()
         }
 
@@ -62,7 +62,7 @@ extension UITestingLibraryTests {
             let user = User(screen)
             // A Mac selects a field's words as it gains focus; End leaves nothing selected.
             try await user.presses(.end)
-            try await user.selectsAll(in: .role(.textField, "Source"))
+            try await user.selectsAll(in: .role(.textField, Words.source))
             try await user.copies()
             try await user.tabs()
             try await user.pastes()
@@ -76,7 +76,7 @@ extension UITestingLibraryTests {
             let user = User(screen)
             // A Mac selects a field's words as it gains focus; End leaves nothing selected.
             try await user.presses(.end)
-            try await user.selectsAll(in: .role(.textField, "Source"))
+            try await user.selectsAll(in: .role(.textField, Words.source))
             try await user.cuts()
             try await user.sees(.text("Source empty"))
             try await user.pastes()

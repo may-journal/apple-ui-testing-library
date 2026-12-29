@@ -10,7 +10,7 @@ extension UITestingLibraryTests {
         @Test func test0001_3() async throws {
             let screen = try Screen.render { GroceriesScreen() }
             let read = await User(screen).reads()
-            #expect(read.map(\.spoken) == ["Groceries", "Milk", "Add"])
+            #expect(read.map(\.spoken) == [Words.groceries, Words.milk, Words.add])
             #expect(read.first?.has(.heading) == true)
             try screen.close()
         }
@@ -20,25 +20,25 @@ extension UITestingLibraryTests {
             let user = User(screen)
             try await user.taps(.button("Show details"))
             let read = await user.reads().map(\.spoken)
-            #expect(read.contains("Details"))
+            #expect(read.contains(Words.details))
             #expect(!read.contains("Base"))
             try screen.close()
         }
 
         @Test func test0001_5() async throws {
-            let first = try Screen.render { Message(text: "First") }
-            try await User(first).sees(.text("First"))
-            let second = try Screen.render { Message(text: "Second") }
+            let first = try Screen.render { Message(text: Words.first) }
+            try await User(first).sees(.text(Words.first))
+            let second = try Screen.render { Message(text: Words.second) }
             let user = User(second)
-            try await user.sees(.text("Second"))
-            try await user.doesNotSee(.text("First"))
+            try await user.sees(.text(Words.second))
+            try await user.doesNotSee(.text(Words.first))
             try second.close()
         }
 
         @Test func test0001_7() async throws {
             let screen = try Screen.render { LongScreen() }
             let user = User(screen)
-            try await user.sees(.button("Count"))
+            try await user.sees(.button(Words.count))
             let started = ContinuousClock.now
             for _ in 1...10 {
                 let read = await user.reads().map(\.spoken)
@@ -51,11 +51,11 @@ extension UITestingLibraryTests {
         @Test func test0001_9() async throws {
             let screen = try Screen.render(look: Look(textSize: .accessibility3)) { PriceScreen() }
             let user = User(screen)
-            let name = try await user.sees(.text("Oat milk"))
-            let price = try await user.sees(.text("$3.49"))
+            let name = try await user.sees(.text(Words.oatMilk))
+            let price = try await user.sees(.text(Words.price))
             let read = await user.reads().map(\.spoken)
-            #expect(read.contains("Oat milk"))
-            #expect(read.contains("$3.49"))
+            #expect(read.contains(Words.oatMilk))
+            #expect(read.contains(Words.price))
             let apart = abs(price.frame.midY - name.frame.midY)
             #expect(
                 apart >= name.frame.height, "price beside the name: \(price.frame), \(name.frame)")

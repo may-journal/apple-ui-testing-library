@@ -5,11 +5,14 @@ struct FixtureMatchIntent: AppIntent {
     static let title: LocalizedStringResource = "Read my fixture match"
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        var matches = ["Morgan": "Riley", "Riley": "Casey", "Casey": "Morgan"]
+        var matches = [
+            SystemWords.morgan: "Riley", "Riley": SystemWords.casey,
+            SystemWords.casey: SystemWords.morgan,
+        ]
         if ProcessInfo.processInfo.arguments.contains("--wrong-siri-answer") {
-            matches["Morgan"] = "Casey"
+            matches[SystemWords.morgan] = SystemWords.casey
         }
-        let caller = "Morgan"
+        let caller = SystemWords.morgan
         guard let recipient = matches[caller] else { throw CocoaError(.coderValueNotFound) }
         return .result(dialog: "\(caller) drew \(recipient).")
     }

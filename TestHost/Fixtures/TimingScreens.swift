@@ -8,7 +8,7 @@ struct LongScreen: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
-                Button("Count") { count += 1 }
+                Button(Words.count) { count += 1 }
                 Text("Count: \(count)")
                 ForEach(1...10, id: \.self) { section in
                     LongSection(number: section)
@@ -30,7 +30,7 @@ private struct LongSection: View {
             ForEach((1...20).filter { !archived.contains($0) }, id: \.self) { row in
                 HStack {
                     Text("Row \(number).\(row)")
-                        .accessibilityAction(named: "Archive") { archived.insert(row) }
+                        .accessibilityAction(named: Words.archive) { archived.insert(row) }
                     Button("Open") {}
                 }
                 .frame(height: 44)

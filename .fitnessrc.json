@@ -5,6 +5,9 @@
     "maxLix": 50
   },
   "proseBudget": {},
+  "requirements": {
+    "testCommand": "make requirements-ios requirements-mac"
+  },
   "checkVersions": {
     "*": "v1"
   }

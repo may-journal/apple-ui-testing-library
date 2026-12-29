@@ -28,6 +28,7 @@ targetTemplates:
     type: application
     sources:
       - path: TestHost
+      - path: Sources/UITestingLibraryShareDestination/Tree/ReceiptWords.swift
     settings:
       base:
         # One module name, so both bundles write `@testable import TestHost`.
@@ -38,6 +39,8 @@ targetTemplates:
         MARKETING_VERSION: '1.0'
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        # A Mac resizes an iOS app's window only when the app takes every iPad orientation.
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
   # Shared by both bundles: the package, and a generated Info.plist.
   HostedTests:
     type: bundle.unit-test
@@ -87,6 +90,8 @@ targets:
     platform: iOS
     sources:
       - path: Tests/System
+      # The words the fixtures show, since a UI test runs outside the app.
+      - path: TestHost/Fixtures/SystemWords.swift
     settings:
       base:
         <<: *iosSigning

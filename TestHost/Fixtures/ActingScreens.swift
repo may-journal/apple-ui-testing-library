@@ -8,9 +8,9 @@ struct RequiredItemScreen: View {
 
     var body: some View {
         VStack {
-            TextField("Item", text: $item).focused($editing)
-            Button("Save") { saved = true }.disabled(item.isEmpty)
-            Text(saved ? "Saved" : "Not saved")
+            TextField(Words.item, text: $item).focused($editing)
+            Button(Words.save) { saved = true }.disabled(item.isEmpty)
+            Text(saved ? Words.saved : "Not saved")
         }
         .onAppear { DispatchQueue.main.async { editing = true } }
     }
@@ -22,9 +22,9 @@ struct SharedLabelScreen: View {
 
     var body: some View {
         VStack {
-            Text("Save")
-            Button("Save") { saved = true }
-            if saved { Text("Saved") }
+            Text(Words.save)
+            Button(Words.save) { saved = true }
+            if saved { Text(Words.saved) }
         }
     }
 }
@@ -35,8 +35,8 @@ struct TwinButtonsScreen: View {
 
     var body: some View {
         VStack {
-            Button("Add") { added = "Top added" }.accessibilityIdentifier("add-top")
-            Button("Add") { added = "Bottom added" }.accessibilityIdentifier("add-bottom")
+            Button(Words.add) { added = "Top added" }.accessibilityIdentifier("add-top")
+            Button(Words.add) { added = "Bottom added" }.accessibilityIdentifier("add-bottom")
             Text(added)
         }
     }
@@ -48,7 +48,7 @@ struct CounterScreen: View {
 
     var body: some View {
         VStack {
-            Button("Count") { count += 1 }
+            Button(Words.count) { count += 1 }
             Text("Count: \(count)")
         }
     }
@@ -60,10 +60,10 @@ struct NoteScreen: View {
 
     var body: some View {
         VStack {
-            Text("Note")
-                .accessibilityAction(named: "Archive") { archived = true }
+            Text(Words.note)
+                .accessibilityAction(named: Words.archive) { archived = true }
                 .accessibilityAction(named: "Pin") {}
-            if archived { Text("Archived") }
+            if archived { Text(Words.archived) }
         }
     }
 }
@@ -74,10 +74,10 @@ struct DisabledNoteActionScreen: View {
 
     var body: some View {
         VStack {
-            Button("Note") {}
-                .accessibilityAction(named: "Archive") { archived = true }
+            Button(Words.note) {}
+                .accessibilityAction(named: Words.archive) { archived = true }
                 .disabled(true)
-            Text(archived ? "Archived" : "Not archived")
+            Text(archived ? Words.archived : "Not archived")
         }
     }
 }
@@ -89,7 +89,7 @@ struct FieldScreen: View {
 
     var body: some View {
         VStack {
-            TextField("Item", text: $item).focused($editing)
+            TextField(Words.item, text: $item).focused($editing)
             Text("Typed: \(item)")
         }
         // SwiftUI on the Mac drops a focus set as the field first appears, so the focus
@@ -104,7 +104,7 @@ struct StackScreen: View {
         NavigationStack {
             VStack {
                 Text("Front page")
-                NavigationLink("Details") { Text("Detail page") }
+                NavigationLink(Words.details) { Text("Detail page") }
             }
         }
     }
@@ -118,15 +118,14 @@ struct DeleteScreen: View {
 
     var body: some View {
         VStack {
-            Text(deleted ? "Deleted" : "Draft")
-            Button("Delete") { confirms = true }
+            Text(deleted ? Words.deleted : "Draft")
+            Button(Words.delete) { confirms = true }
         }
-        .confirmationDialog("Delete the draft?", isPresented: $confirms, titleVisibility: .visible)
-        {
+        .confirmationDialog(Words.deletesDraft, isPresented: $confirms, titleVisibility: .visible) {
             Button("Delete draft", role: .destructive) { tells = true }
         }
         .alert("Draft deleted", isPresented: $tells) {
-            Button("Done") { deleted = true }
+            Button(Words.done) { deleted = true }
         }
     }
 }

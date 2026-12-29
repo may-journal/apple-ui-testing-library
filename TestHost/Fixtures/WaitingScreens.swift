@@ -6,7 +6,7 @@ struct DelayedScreen: View {
     @State private var loaded = false
 
     var body: some View {
-        Text(loaded ? "Loaded" : "Loading")
+        Text(loaded ? Words.loaded : Words.loading)
             .task {
                 try? await Task.sleep(for: delay)
                 loaded = true
@@ -21,7 +21,7 @@ struct ReloadScreen: View {
     var body: some View {
         VStack {
             Button("Reload") { reloaded = true }
-            Text(reloaded ? "After" : "Before")
+            Text(reloaded ? "After" : Words.before)
         }
     }
 }

@@ -12,8 +12,9 @@ extension UITestingLibraryTests {
             let failure = await failing {
                 try await User(screen, deadline: .milliseconds(200)).sees(.text("Eggs"))
             }
-            #expect(failure?.report.onScreen.map(\.spoken) == ["Groceries", "Milk", "Add"])
-            #expect(failure?.description.contains("Milk") == true)
+            #expect(
+                failure?.report.onScreen.map(\.spoken) == [Words.groceries, Words.milk, Words.add])
+            #expect(failure?.description.contains(Words.milk) == true)
             try screen.close()
         }
 
@@ -29,10 +30,10 @@ extension UITestingLibraryTests {
         @Test func test0005_3() async throws {
             let screen = try Screen.render { NoteScreen() }
             let failure = await failing {
-                try await User(screen).chooses("Delete", on: .text("Note"))
+                try await User(screen).chooses(Words.delete, on: .text(Words.note))
             }
             let message = failure?.message ?? ""
-            #expect(message.contains("Archive") && message.contains("Pin"), "\(message)")
+            #expect(message.contains(Words.archive) && message.contains("Pin"), "\(message)")
             #expect(message.hasSuffix("not \"Delete\""), "\(message)")
             try screen.close()
         }

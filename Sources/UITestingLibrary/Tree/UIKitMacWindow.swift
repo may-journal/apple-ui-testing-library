@@ -6,6 +6,9 @@ import UIKit
 /// made in process. UIKit names no public bridge to it, so it is reached by name (ADR 0011).
 @MainActor
 struct MacWindow {
+    private static let frameKey = "frame"
+    private static var eventClass: AnyClass? { NSClassFromString("NSEvent") }
+
     private let window: NSObject
     private let content: NSObject
 
@@ -30,10 +33,10 @@ struct MacWindow {
         guard let screen = NSClassFromString("NSScreen") as? NSObject.Type,
             let screens = screen.value(forKey: "screens") as? [NSObject]
         else { return [] }
-        return screens.compactMap { $0.value(forKey: "frame") as? CGRect }
+        return screens.compactMap { $0.value(forKey: Self.frameKey) as? CGRect }
     }
 
-    private var frame: CGRect { window.value(forKey: "frame") as? CGRect ?? .zero }
+    private var frame: CGRect { window.value(forKey: Self.frameKey) as? CGRect ?? .zero }
 
     var isOffScreen: Bool { !Self.displays.contains { $0.intersects(frame) } }
 
@@ -95,7 +98,7 @@ struct MacWindow {
     /// The middle of `frame` as a point in the Mac window, which draws the scene scaled
     /// and counts up from the bottom.
     func point(for frame: CGRect, in scene: UIWindow) -> CGPoint {
-        let bounds = (content.value(forKey: "frame") as? CGRect) ?? .zero
+        let bounds = (content.value(forKey: Self.frameKey) as? CGRect) ?? .zero
         let width = scene.windowScene?.coordinateSpace.bounds.width ?? bounds.width
         let scale = width > 0 ? bounds.width / width : 1
         // The test's window sits at the scene's origin, so its points are the scene's.
@@ -123,7 +126,7 @@ struct MacWindow {
             @convention(c) (
                 AnyClass, Selector, UInt, CGPoint, UInt, Double, Int, AnyObject?, Int, Int, Float
             ) -> Unmanaged<NSObject>?
-        guard let event = NSClassFromString("NSEvent"),
+        guard let event = Self.eventClass,
             let method = class_getClassMethod(event, selector)
         else { return nil }
         return unsafeBitCast(method_getImplementation(method), to: Make.self)(
@@ -141,7 +144,7 @@ struct MacWindow {
                 AnyClass, Selector, UInt, CGPoint, UInt, Double, Int, AnyObject?, Int, Int,
                 UnsafeMutableRawPointer?
             ) -> Unmanaged<NSObject>?
-        guard let event = NSClassFromString("NSEvent"),
+        guard let event = Self.eventClass,
             let method = class_getClassMethod(event, selector)
         else { return nil }
         return unsafeBitCast(method_getImplementation(method), to: Make.self)(

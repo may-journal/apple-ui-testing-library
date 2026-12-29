@@ -5,6 +5,9 @@ import AppKit
 /// SwiftUI's nodes answer the protocol's messages without adopting it, so every call goes
 /// through dynamic lookup on `AnyObject`.
 extension Backend {
+    private static let roleKey = "accessibilityRole"
+    private static let identifierKey = "accessibilityIdentifier"
+
     /// Every element VoiceOver would stop on in the front window, depth first, top to bottom:
     /// its toolbar, then its content. A sheet is its own window over the screen, and only the
     /// sheet is read while it is up.
@@ -74,7 +77,7 @@ extension Backend {
     /// text drawn off screen. SwiftUI builds a text's link children on request, and only a
     /// text on screen needs them, since no look matches off screen.
     private static func stopsOn(_ object: AnyObject, in area: CGRect, of window: NSWindow) -> Bool {
-        guard let role = text(of: object, "accessibilityRole"),
+        guard let role = text(of: object, roleKey),
             let roles = roleMap[NSAccessibility.Role(rawValue: role)]
         else { return false }
         return !roles.contains(.text) || !isOnScreen(frame(of: object, in: window), in: area)
@@ -83,11 +86,11 @@ extension Backend {
     /// Whether the object is a group with nothing in it to say or offer, such as a hosting
     /// view whose root exposes nothing. VoiceOver never stops on one.
     private static func isEmptyGroup(_ object: AnyObject) -> Bool {
-        text(of: object, "accessibilityRole") == NSAccessibility.Role.group.rawValue
+        text(of: object, roleKey) == NSAccessibility.Role.group.rawValue
             && text(of: object, "accessibilityLabel") == nil
             && text(of: object, "accessibilityTitle") == nil
             && attribute(of: object, "accessibilityValue") == nil
-            && text(of: object, "accessibilityIdentifier") == nil
+            && text(of: object, identifierKey) == nil
             && (object.accessibilityCustomActions?() ?? []).isEmpty
     }
 
@@ -122,7 +125,7 @@ extension Backend {
         }
         return Element(
             label: label ?? "", value: value,
-            identifier: text(of: object, "accessibilityIdentifier"), roles: roles,
+            identifier: text(of: object, identifierKey), roles: roles,
             actions: object.accessibilityCustomActions?()?.map(\.name) ?? [],
             frame: frame, isOnScreen: isOnScreen,
             isEnabled: object.isAccessibilityEnabled?() ?? true)
@@ -155,7 +158,7 @@ extension Backend {
     ]
 
     private static func roles(of object: AnyObject) -> Set<Role> {
-        let role = text(of: object, "accessibilityRole").map(NSAccessibility.Role.init(rawValue:))
+        let role = text(of: object, roleKey).map(NSAccessibility.Role.init(rawValue:))
         var roles = role.flatMap { roleMap[$0] } ?? []
         let subrole = text(of: object, "accessibilitySubrole")
         if subrole == NSAccessibility.Subrole.searchField.rawValue { roles = [.searchField] }

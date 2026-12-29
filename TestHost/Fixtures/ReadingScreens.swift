@@ -4,9 +4,9 @@ import SwiftUI
 struct GroceriesScreen: View {
     var body: some View {
         VStack {
-            Text("Groceries").accessibilityAddTraits(.isHeader)
-            Text("Milk")
-            Button("Add") {}
+            Text(Words.groceries).accessibilityAddTraits(.isHeader)
+            Text(Words.milk)
+            Button(Words.add) {}
         }
     }
 }
@@ -21,7 +21,7 @@ struct SheetScreen: View {
             Button("Show details") { showsDetails = true }
         }
         .sheet(isPresented: $showsDetails) {
-            Text("Details")
+            Text(Words.details)
         }
     }
 }
@@ -31,7 +31,7 @@ struct TabsScreen: View {
     var body: some View {
         HStack {
             Text("Day")
-            Text("Week").accessibilityAddTraits(.isSelected)
+            Text(Words.week).accessibilityAddTraits(.isSelected)
         }
     }
 }
