@@ -1,9 +1,3 @@
-| O   | A test names a moment, in one line. | The picture comes from a requirement test that exists. |
-| P   | The shutter waits on the open screen, reads its tree, and takes the acts its user did. | The acts come from the user itself, so no app logs them. |
-| Q   | The shutter leaves a request file in the folder the script named, and waits for its answer. | Outside a capture run no folder is named, so nothing happens. |
-| 23  | The optional `UITestingLibraryPictures` product. | Only a target that takes pictures imports it. |
-| 24  | `Shutter` asks for a picture at a moment a test names, once the screen is still. It saves what the test did and where each named part sits. | Every picture shows what a test proved, and nobody measures pixels. |
-| 25  | A script outside the app that starts the capture run and shoots the simulator or the Mac window. | A test cannot shoot the whole screen itself. |
 # Components
 
 This decomposes the apps in [02-containers.md](02-containers.md) into the products and fixtures they run. A test renders a screen, then a `User` finds and acts on what VoiceOver reads there. A system test drives the launched app through a `SystemSession` instead.
@@ -132,7 +126,7 @@ Numbers on nodes and letters on arrows match the callout table; the code is in [
 | 21  | Apple's accessibility library, holding the private automation switch. | The only way in-process tests get SwiftUI's tree. |
 | 22  | The system's Siri overlay and share sheet. | Shown on a simulator, outside the app's process. |
 | 23  | The optional `UITestingLibraryPictures` product. | Only a target that takes pictures imports it. |
-| 24  | `Shutter` asks for a picture at a moment a test names, once the screen is still. | Every picture shows what a test proved, and nobody measures pixels. |
+| 24  | `Shutter` asks for a picture at a moment a test names, once the screen is still. | Every picture shows what a test proved, and nobody measures pixels ([ADR 0013](https://github.com/may-journal/apple-ui-testing-library/issues/195)). |
 | 25  | A script outside the app that starts the capture run and shoots the simulator or the Mac window. | A test cannot shoot the whole screen itself. |
 | A   | Writes the hosted test case. | The developer's tests drive the library from the hosted target. |
 | B   | Writes the system test case. | System UI needs a UI-test target the developer owns. |

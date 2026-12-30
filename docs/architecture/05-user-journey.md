@@ -1,5 +1,3 @@
-| 20  | Name a moment: `shutter.moment("open")` waits until the screen is still, then asks the capture script for a picture. A normal run passes it by. | Action | Marketing shows only what a test proved. |
-| 21  | Picture and its file: The picture, what the test did since the last one, and where each named part sits. | Screen | Nobody measures pixels or logs taps. |
 # User Journey
 
 ## Legend
