@@ -2,6 +2,13 @@
 
 ## Changes
 
+## [1.8.1](https://github.com/may-journal/apple-ui-testing-library/compare/v1.8.0...v1.8.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **gestures:** drag after a toolbar has come and gone ([#188](https://github.com/may-journal/apple-ui-testing-library/issues/188)) ([8506726](https://github.com/may-journal/apple-ui-testing-library/commit/85067266629b051752623c1ab19316db0eeb0b32))
+
 ## [1.8.0](https://github.com/may-journal/apple-ui-testing-library/compare/v1.7.6...v1.8.0) (2026-12-21)
 
 
