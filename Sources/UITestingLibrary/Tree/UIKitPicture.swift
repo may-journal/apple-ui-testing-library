@@ -47,17 +47,27 @@ extension Backend {
         return image.cgImage?.dataProvider?.data as Data? ?? Data()
     }
 
-    /// Readies the screen for a picture, and returns what puts it back. A cursor blinks, so it
-    /// is hidden, and an iPad's status bar holds the date, so that is hidden too.
+    /// Readies the screen for a picture, and returns what puts it back. It hides
+    /// the keyboard, the cursor and an iPad's status bar, which holds the date.
     package static func pose(_ window: HostWindow) -> @MainActor () -> Void {
         let field = editing(in: window.window) as? UIView
+        setsKeyboard(UIView(), of: field)
         let tint = field?.tintColor
         field?.tintColor = .clear
         let cover = window.size.isRegularWidth ? hidesStatusBar(over: window.window) : nil
         return {
+            setsKeyboard(nil, of: field)
             field?.tintColor = tint
             cover?.isHidden = true
         }
+    }
+
+    /// Swaps the keyboard for `keyboard`, or back with nil. The field stays the one being edited,
+    /// so the test can type on after its picture.
+    private static func setsKeyboard(_ keyboard: UIView?, of field: UIView?) {
+        if let field = field as? UITextField { field.inputView = keyboard }
+        if let field = field as? UITextView { field.inputView = keyboard }
+        field?.reloadInputViews()
     }
 
     /// Shows a clear window over the app whose page has no status bar.

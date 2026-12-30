@@ -75,6 +75,8 @@ extension UITestingLibraryTests {
             try await user.types(Words.milk)
             try await user.presses("k")
             try await shutter.moment("typed")
+            // The picture left the field as it was, so the test types on.
+            try await user.types(Words.milk)
             try await user.taps(.button(Words.save))
             try await shutter.moment("saved")
             let first = "0015.5-typed"
@@ -84,7 +86,9 @@ extension UITestingLibraryTests {
             #expect(typed.taps.allSatisfy { $0.label == nil && $0.role == nil })
             let saved = try script.moment("0015.5-saved")
             #expect(saved.after == first)
-            #expect(saved.taps == [.init(action: "tap", label: Words.save, role: "button")])
+            #expect(saved.taps.first?.action == typed.taps.first?.action)
+            #expect(saved.taps.last == .init(action: "tap", label: Words.save, role: "button"))
+            #expect(saved.taps.count == 2)
             for title in [first, "0015.5-saved"] {
                 #expect(!(try script.words(title).contains(Words.milk)))
             }
