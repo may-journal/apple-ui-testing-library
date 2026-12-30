@@ -139,6 +139,10 @@ final class HeadlessWindow: NSWindow {
     override var isKeyWindow: Bool { true }
     override var isMainWindow: Bool { true }
 
+    /// AppKit asks this as a menu closes, taking this for the window that had the keys. The app's
+    /// own window keeps them, since no window gets them back once this one closes.
+    override func makeKey() {}
+
     /// AppKit pulls a window back onto a display; this one stays where it was placed.
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect {
         frameRect

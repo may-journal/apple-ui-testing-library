@@ -39,3 +39,9 @@ taps on a bar
       2. WHEN I tap one
          1. THEN that item's action runs
          2. THEN the next picture's file holds each tap
+5. Leaves my app its keys
+   1. GIVEN Developer has a Mac app with a window of its own that hears the keys
+      1. WHEN a bar's menu closes on the tested screen
+         1. THEN that window hears the next key
+      2. WHEN the screen closes
+         1. THEN no key is lost
