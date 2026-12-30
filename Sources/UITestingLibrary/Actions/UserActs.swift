@@ -10,8 +10,8 @@
 /// ```
 extension User {
     /// Taps the one actionable element `query` finds, failing on a disabled control with its
-    /// state in the message. A tap that opens a menu, such as a SwiftUI `Menu`, leaves only its
-    /// items to read until one is tapped (0003.7):
+    /// state in the message. A tap that opens a menu, or a menu inside it (0017.4), leaves only
+    /// its items to read until one is tapped (0003.7):
     ///
     /// ```swift
     /// try await user.taps(.button("Add"))

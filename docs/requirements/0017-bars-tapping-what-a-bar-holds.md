@@ -1,0 +1,41 @@
+# 0017 Tapping what a bar holds
+
+## Why
+
+I tap a page's bar as I tap the page. Each tap runs once, and my pictures' files say which one it was.
+
+## Measurement
+
+taps on a bar that run once and are noted once
+
+-
+
+taps on a bar
+
+## Requirements
+
+1. Taps a bar's button
+   1. GIVEN Developer has a page with a button in its bar
+      1. WHEN I tap it
+         1. THEN its action runs once
+         2. THEN the next picture's file holds one tap with its label
+2. Picks a part of a bar's picker
+   1. GIVEN Developer has a bar with a segmented picker
+      1. WHEN I tap a part
+         1. THEN the page shows that part
+         2. THEN I hear it is selected
+         3. THEN the next picture's file holds one tap with its label
+3. Opens a full bar's More
+   1. GIVEN Developer has more bar buttons than a phone's width holds
+      1. WHEN I tap More
+         1. THEN I hear the buttons that did not fit
+      2. WHEN I tap one
+         1. THEN its action runs
+         2. THEN the next picture's file holds both taps
+4. Taps into a submenu
+   1. GIVEN Developer has a menu with a menu inside
+      1. WHEN I tap the inner menu
+         1. THEN I hear only its items
+      2. WHEN I tap one
+         1. THEN that item's action runs
+         2. THEN the next picture's file holds each tap

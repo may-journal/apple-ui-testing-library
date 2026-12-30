@@ -52,18 +52,29 @@ extension Backend {
         }
     }
 
-    /// An inline section's items join its menu's, as a person sees them in one list.
-    private static func items(of menu: UIMenu) -> [UIMenuElement] {
-        menu.children.flatMap { child -> [UIMenuElement] in
-            guard let section = child as? UIMenu, section.options.contains(.displayInline) else {
-                return [child]
+    /// The items a person sees as one list, with those of each inline section and of each
+    /// placeholder that has them.
+    private static func items(of menu: UIMenu) -> [UIMenuElement] { items(from: menu.children) }
+
+    private static func items(from elements: [UIMenuElement]) -> [UIMenuElement] {
+        elements.flatMap { element -> [UIMenuElement] in
+            if let section = element as? UIMenu, section.options.contains(.displayInline) {
+                return items(of: section)
             }
-            return items(of: section)
+            guard let late = element as? UIDeferredMenuElement,
+                let found = LateItems.shared.items(of: late)
+            else { return [element] }
+            return items(from: found.filter { $0 !== element })
         }
     }
 
-    /// Runs the menu item and closes its menu; whether the object was an enabled item.
+    /// Runs the menu item and closes its menu, or opens the item's submenu in its place; whether
+    /// the object was an enabled item.
     static func choosesMenuItem(_ object: NSObject) -> Bool {
+        if let submenu = object as? UIMenu {
+            OpenMenu.shared.opens(submenu)
+            return true
+        }
         guard let leaf = object as? UIMenuLeaf, !leaf.attributes.contains(.disabled) else {
             return false
         }
@@ -133,8 +144,14 @@ private final class OpenMenu: NSObject {
     }
 
     func opening(_ interaction: UIContextMenuInteraction?) {
+        LateItems.shared.forget()
         self.interaction = interaction
         menu = nil
+    }
+
+    /// Shows `submenu` in place of the menu it opened from.
+    func opens(_ submenu: UIMenu) {
+        if held == nil { menu = submenu } else { held = submenu }
     }
 
     func hold(_ menu: UIMenu) {
@@ -159,6 +176,7 @@ private final class OpenMenu: NSObject {
     var isClosing: Bool { cancelled != nil }
 
     func close() {
+        LateItems.shared.forget()
         held = nil
         interaction?.dismissMenu()
         (interaction, menu) = (nil, nil)

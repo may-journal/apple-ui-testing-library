@@ -9,7 +9,9 @@ extension Backend {
     static func activate(_ node: Node, in window: HostWindow) -> Bool {
         guard node.element.isEnabled else { return false }
         if node.object is NSMenuItem { return choosesMenuItem(node.object) }
+        if let isPicked = picksSegment(node.object) { return isPicked }
         let front = frontWindow(of: window.window)
+        if let isPressed = pressesBarItem(node.object, in: front) { return isPressed }
         let pressed = node.object.accessibilityPerformPress?() ?? false
         return pressed || frontWindow(of: window.window) !== front
     }

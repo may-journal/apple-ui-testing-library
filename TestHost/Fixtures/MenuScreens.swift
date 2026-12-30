@@ -32,8 +32,8 @@ struct BarMenuScreen: View {
             .navigationTitle("Library")
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
-                    Menu("More") {
-                        Button(Words.export) { chosen = "Exported" }
+                    Menu(Words.more) {
+                        Button(Words.export) { chosen = Words.exported }
                         Button("Print") { chosen = "Printed" }
                     }
                 }

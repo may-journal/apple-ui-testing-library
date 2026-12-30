@@ -38,8 +38,13 @@ extension Backend {
         while let current = view, !(current is UIControl) { view = current.superview }
         guard let control = view as? UIControl, control.isEnabled, !control.allTargets.isEmpty
         else { return false }
+        // UIKit makes a button's tap its primary action too, so that is sent only if it was not.
+        var ranPrimary = false
+        let primary = UIAction { _ in ranPrimary = true }
+        control.addAction(primary, for: .primaryActionTriggered)
         control.sendActions(for: .touchUpInside)
-        control.sendActions(for: .primaryActionTriggered)
+        control.removeAction(primary, for: .primaryActionTriggered)
+        if !ranPrimary { control.sendActions(for: .primaryActionTriggered) }
         return true
     }
 

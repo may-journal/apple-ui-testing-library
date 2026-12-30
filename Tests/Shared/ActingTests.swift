@@ -81,11 +81,11 @@ extension UITestingLibraryTests {
             #expect(await barUser.reads().map(\.spoken) == [Words.importing, Words.scan])
             try await barUser.taps(.button(Words.importing))
             try await barUser.sees(.text(Words.imported))
-            try await barUser.taps(.button("More"))
+            try await barUser.taps(.button(Words.more))
             try await barUser.sees(.button(Words.export))
             #expect(await barUser.reads().map(\.spoken) == [Words.export, "Print"])
             try await barUser.taps(.button(Words.export))
-            try await barUser.sees(.text("Exported"))
+            try await barUser.sees(.text(Words.exported))
             try bar.close()
 
             let redrawn = try Screen.render { RedrawnMenuScreen() }

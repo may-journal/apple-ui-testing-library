@@ -16,13 +16,15 @@ extension Backend {
         }
     }
 
-    /// Runs the menu item and closes its menu; whether the object was an enabled item. An item
-    /// that opens a submenu runs nothing, so it answers false, as on iOS.
+    /// Runs the menu item and closes its menu, or opens the item's submenu in its place; whether
+    /// the object was an enabled item.
     static func choosesMenuItem(_ object: AnyObject) -> Bool {
-        guard let item = object as? NSMenuItem, item.isEnabled, !item.hasSubmenu,
-            let menu = item.menu
-        else {
+        guard let item = object as? NSMenuItem, item.isEnabled, let menu = item.menu else {
             return false
+        }
+        if let submenu = item.submenu {
+            holdMenu(submenu)
+            return true
         }
         menu.performActionForItem(at: menu.index(of: item))
         closeMenu()
@@ -54,7 +56,8 @@ extension Backend {
 
     /// Closes the open menu, if any, without choosing an item.
     static func closeMenu() {
-        OpenMenu.shared.menu?.cancelTracking()
+        // AppKit tracks the menu a submenu opened from.
+        (OpenMenu.shared.tracking ?? OpenMenu.shared.menu)?.cancelTracking()
         OpenMenu.shared.menu = nil
     }
 }
@@ -88,8 +91,9 @@ private final class OpenMenu: NSObject {
     }
 
     @objc private func ended(_ note: Notification) {
-        if menu === note.object as? NSMenu { menu = nil }
-        if tracking === note.object as? NSMenu { tracking = nil }
+        let ended = note.object as? NSMenu
+        if menu === ended || tracking === ended { menu = nil }
+        if tracking === ended { tracking = nil }
     }
 }
 #endif
