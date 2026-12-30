@@ -10,24 +10,24 @@ extension UITestingLibraryTests {
         @Test func test0002_1() async throws {
             let screen = try Screen.render { SharedLabelScreen() }
             let user = User(screen)
-            let found = try await user.sees(.button("Save"))
+            let found = try await user.sees(.button(Words.save))
             #expect(found.has(.button))
-            try await user.taps(.button("Save"))
-            try await user.sees(.text("Saved"))
+            try await user.taps(.button(Words.save))
+            try await user.sees(.text(Words.saved))
             try screen.close()
         }
 
         @Test func test0002_2() async throws {
-            let screen = try Screen.render { Message(text: "Welcome back") }
-            let found = try await User(screen).sees(.text("Welcome back"))
-            #expect(found.spoken == "Welcome back")
+            let screen = try Screen.render { Message(text: Words.welcomeBack) }
+            let found = try await User(screen).sees(.text(Words.welcomeBack))
+            #expect(found.spoken == Words.welcomeBack)
             try screen.close()
         }
 
         @Test func test0002_3() async throws {
             let screen = try Screen.render { TabsScreen() }
-            let found = try await User(screen).sees(.role(.selected, "Week"))
-            #expect(found.label == "Week")
+            let found = try await User(screen).sees(.role(.selected, Words.week))
+            #expect(found.label == Words.week)
             try screen.close()
         }
 

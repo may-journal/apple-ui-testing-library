@@ -2,13 +2,13 @@ import SwiftUI
 
 /// An Add menu holding Import and Scan, and a line saying which ran.
 struct MenuScreen: View {
-    @State private var chosen = "Nothing chosen"
+    @State private var chosen = Words.nothingChosen
 
     var body: some View {
         VStack {
-            Menu("Add") {
-                Button("Import") { chosen = "Imported" }
-                Button("Scan") { chosen = "Scanned" }
+            Menu(Words.add) {
+                Button(Words.importing) { chosen = Words.imported }
+                Button(Words.scan) { chosen = "Scanned" }
             }
             Text(chosen)
         }
@@ -18,14 +18,14 @@ struct MenuScreen: View {
 /// A navigation stack with an Add menu in its content, a More menu in its bar, and a
 /// line saying which item ran.
 struct BarMenuScreen: View {
-    @State private var chosen = "Nothing chosen"
+    @State private var chosen = Words.nothingChosen
 
     var body: some View {
         NavigationStack {
             VStack {
-                Menu("Add") {
-                    Button("Import") { chosen = "Imported" }
-                    Button("Scan") { chosen = "Scanned" }
+                Menu(Words.add) {
+                    Button(Words.importing) { chosen = Words.imported }
+                    Button(Words.scan) { chosen = "Scanned" }
                 }
                 Text(chosen)
             }
@@ -33,7 +33,7 @@ struct BarMenuScreen: View {
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Menu("More") {
-                        Button("Export") { chosen = "Exported" }
+                        Button(Words.export) { chosen = "Exported" }
                         Button("Print") { chosen = "Printed" }
                     }
                 }
@@ -56,7 +56,17 @@ struct RedrawnMenuScreen: View {
             } label: {
                 Image(systemName: "ellipsis")
             }
-            .accessibilityLabel("Options")
+            .accessibilityLabel(Words.options)
+        }
+    }
+}
+
+/// A form that scrolls under a bar with a Refresh button.
+struct BarFormScreen: View {
+    var body: some View {
+        NavigationStack {
+            Form { Text("Page") }
+                .toolbar { Button("Refresh") {} }
         }
     }
 }

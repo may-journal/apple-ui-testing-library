@@ -10,12 +10,12 @@ extension UITestingLibraryTests {
         @Test func test0010_1() async throws {
             let screen = try Screen.render { DelayedScreen(delay: .milliseconds(300)) }
             let user = User(screen)
-            try await user.doesNotSee(.text("Loaded"))
+            try await user.doesNotSee(.text(Words.loaded))
             await #expect(throws: Failure.self) {
-                try await user.neverSees(.text("Loaded"), for: .seconds(2))
+                try await user.neverSees(.text(Words.loaded), for: .seconds(2))
             }
             let started = ContinuousClock.now
-            try await user.neverSees(.text("Loading"), for: .milliseconds(300))
+            try await user.neverSees(.text(Words.loading), for: .milliseconds(300))
             #expect(ContinuousClock.now - started >= .milliseconds(300))
             try screen.close()
         }
@@ -24,7 +24,7 @@ extension UITestingLibraryTests {
             let screen = try Screen.render { FreezeScreen(stall: .milliseconds(600)) }
             let user = User(screen)
             try await user.staysResponsive(under: .milliseconds(300)) {
-                try await user.taps(.button("Count"))
+                try await user.taps(.button(Words.count))
             }
             let failure = await #expect(throws: Failure.self) {
                 try await user.staysResponsive(under: .milliseconds(300)) {
@@ -40,7 +40,7 @@ extension UITestingLibraryTests {
             let user = User(screen, deadline: .seconds(1))
             let failure = await #expect(throws: Failure.self) { try await user.seesShareSheet() }
             #expect(failure?.message.contains("Expected the share sheet") == true)
-            try await user.taps(.button("Share"))
+            try await user.taps(.button(Words.share))
             try await user.seesShareSheet()
             try screen.close()
         }

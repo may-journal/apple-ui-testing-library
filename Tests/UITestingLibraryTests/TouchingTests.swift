@@ -12,7 +12,7 @@ extension UITestingLibraryTests {
         @Test func test0014_1() async throws {
             let screen = try Screen.render { PanScreen() }
             let user = User(screen)
-            try await user.drags(.text("Card"), by: CGVector(dx: 120, dy: 40), speed: .slow)
+            try await user.drags(.text(Words.card), by: CGVector(dx: 120, dy: 40), speed: .slow)
             try await user.sees(.text("States: began, changed, ended"))
             try await user.sees(.text("Moved 120, 40"))
             try await user.sees(.text("Let go still"))
@@ -22,7 +22,7 @@ extension UITestingLibraryTests {
         @Test func test0014_2() async throws {
             let screen = try Screen.render { PanScreen() }
             let user = User(screen)
-            try await user.drags(.text("Card"), by: CGVector(dx: -60, dy: 0), speed: .flick)
+            try await user.drags(.text(Words.card), by: CGVector(dx: -60, dy: 0), speed: .flick)
             try await user.sees(.text("States: began, changed, ended"))
             try await user.sees(.text("Moved -60, 0"))
             #if targetEnvironment(simulator)
@@ -45,10 +45,11 @@ extension UITestingLibraryTests {
             let (hover, pinch): (String?, String?) = (nil, nil)
             #endif
             let hovering = try Screen.render { HoverScreen() }
-            #expect(await refusal { try await User(hovering).hovers(.text("Card")) } == hover)
+            #expect(await refusal { try await User(hovering).hovers(.text(Words.card)) } == hover)
             try hovering.close()
             let pinching = try Screen.render { PinchScreen() }
-            #expect(await refusal { try await User(pinching).pinches(.in, .text("Map")) } == pinch)
+            #expect(
+                await refusal { try await User(pinching).pinches(.in, .text(Words.map)) } == pinch)
             try pinching.close()
         }
 

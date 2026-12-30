@@ -21,12 +21,12 @@ struct SharingScreen: View {
     }
 
     private var shareButton: some View {
-        Button("Share Alex") { confirming = true }
+        Button(SystemWords.shareAlex) { confirming = true }
             .disabled(ProcessInfo.processInfo.arguments.contains("--disabled-share"))
             .confirmationDialog(
                 "Share Alex's card?", isPresented: $confirming, titleVisibility: .visible
             ) {
-                Button("Share card") { sharing = true }
+                Button(SystemWords.shareCard) { sharing = true }
             }
             .sheet(isPresented: $sharing) { ShareSheet() }
     }
@@ -35,7 +35,8 @@ struct SharingScreen: View {
 private struct ShareSheet: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIActivityViewController {
         let arguments = ProcessInfo.processInfo.arguments
-        let recipient = arguments.contains("--wrong-image") ? "Morgan" : "Taylor"
+        let recipient =
+            arguments.contains("--wrong-image") ? SystemWords.morgan : SystemWords.taylor
         let extra = arguments.contains("--extra-match") ? "\nMorgan" : ""
         let image = UIGraphicsImageRenderer(size: CGSize(width: 600, height: 300)).image { _ in
             UIColor.white.setFill()
@@ -47,7 +48,8 @@ private struct ShareSheet: UIViewControllerRepresentable {
                     .font: UIFont.systemFont(ofSize: 36), .foregroundColor: UIColor.black,
                 ])
         }
-        let message = arguments.contains("--wrong-message") ? "Morgan's card" : "Alex's card"
+        let message =
+            arguments.contains("--wrong-message") ? SystemWords.morganCard : SystemWords.alexCard
         var items: [Any] = [image, message]
         if arguments.contains("--missing-image") { items = [message] }
         if arguments.contains("--malformed-image") { items = [Data("broken image".utf8), message] }

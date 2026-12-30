@@ -33,7 +33,7 @@ private struct PanCard: UIViewRepresentable {
         let card = UIView()
         card.backgroundColor = .systemBlue
         card.isAccessibilityElement = true
-        card.accessibilityLabel = "Card"
+        card.accessibilityLabel = Words.card
         let pan = UIPanGestureRecognizer(
             target: context.coordinator, action: #selector(Coordinator.panned(_:)))
         pan.delegate = context.coordinator

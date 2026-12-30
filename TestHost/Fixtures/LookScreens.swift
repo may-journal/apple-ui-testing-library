@@ -18,8 +18,8 @@ struct PriceScreen: View {
         let layout =
             textSize.isAccessibilitySize ? AnyLayout(VStackLayout()) : AnyLayout(HStackLayout())
         layout {
-            Text("Oat milk")
-            Text("$3.49")
+            Text(Words.oatMilk)
+            Text(Words.price)
         }
     }
 }

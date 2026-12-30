@@ -16,34 +16,36 @@ final class SharingTests: XCTestCase {
 
     func share(_ mutation: String? = nil) throws -> SharedDelivery {
         session = SystemSession(
-            bundleIdentifier: "org.may-journal.ui-testing-library.TestHost", timeout: 10)
-        session.launch(arguments: ["--system-sharing"] + (mutation.map { [$0] } ?? []))
-        try session.taps(.button("Share Alex"))
-        try session.taps(.button("Share card"))
+            bundleIdentifier: SystemWords.bundleIdentifier, timeout: 10)
+        session.launch(arguments: [SystemWords.systemSharing] + (mutation.map { [$0] } ?? []))
+        try session.taps(.button(SystemWords.shareAlex))
+        try session.taps(.button(SystemWords.shareCard))
         return try session.receivesShare()
     }
 
     func test0008_1() throws {
         let delivery = try share()
-        XCTAssertEqual(delivery.messages, ["Alex's card"])
+        XCTAssertEqual(delivery.messages, [SystemWords.alexCard])
         XCTAssertEqual(delivery.images.count, 1)
         XCTAssertGreaterThan(delivery.images[0].count, 100)
         try session.dismissShare()
-        _ = try session.sees(.button("Share Alex"))
+        _ = try session.sees(.button(SystemWords.shareAlex))
     }
 
     func test0008_2() throws {
         let delivery = try share()
         try delivery.check(
-            message: "Alex's card", containing: ["Alex", "Taylor"], excluding: ["Morgan"])
+            message: SystemWords.alexCard, containing: ["Alex", SystemWords.taylor],
+            excluding: [SystemWords.morgan])
     }
 
     func test0008_3() throws {
         let delivery = try share("--wrong-image")
-        XCTAssertEqual(delivery.messages, ["Alex's card"])
+        XCTAssertEqual(delivery.messages, [SystemWords.alexCard])
         XCTAssertThrowsError(
             try delivery.check(
-                message: "Alex's card", containing: ["Taylor"], excluding: ["Morgan"])
+                message: SystemWords.alexCard, containing: [SystemWords.taylor],
+                excluding: [SystemWords.morgan])
         ) {
             XCTAssertTrue(String(describing: $0).contains("Missing: [\"Taylor\"]"))
         }
@@ -51,13 +53,15 @@ final class SharingTests: XCTestCase {
 
     func test0008_4() throws {
         let delivery = try share("--wrong-message")
-        XCTAssertEqual(delivery.messages, ["Morgan's card"])
-        XCTAssertTrue(try delivery.visibleText().joined().contains("Taylor"))
+        XCTAssertEqual(delivery.messages, [SystemWords.morganCard])
+        XCTAssertTrue(try delivery.visibleText().joined().contains(SystemWords.taylor))
         XCTAssertThrowsError(
             try delivery.check(
-                message: "Alex's card", containing: ["Taylor"], excluding: ["Morgan"])
+                message: SystemWords.alexCard, containing: [SystemWords.taylor],
+                excluding: [SystemWords.morgan])
         ) {
-            XCTAssertTrue(String(describing: $0).contains("Morgan's card"), String(describing: $0))
+            XCTAssertTrue(
+                String(describing: $0).contains(SystemWords.morganCard), String(describing: $0))
         }
     }
 
@@ -65,7 +69,8 @@ final class SharingTests: XCTestCase {
         let delivery = try share("--extra-match")
         XCTAssertThrowsError(
             try delivery.check(
-                message: "Alex's card", containing: ["Taylor"], excluding: ["Morgan"])
+                message: SystemWords.alexCard, containing: [SystemWords.taylor],
+                excluding: [SystemWords.morgan])
         ) {
             XCTAssertTrue(String(describing: $0).contains("Unexpected: [\"Morgan\"]"))
         }
@@ -73,51 +78,51 @@ final class SharingTests: XCTestCase {
 
     func test0005_6() throws {
         session = SystemSession(
-            bundleIdentifier: "org.may-journal.ui-testing-library.TestHost", timeout: 1)
-        session.launch(arguments: ["--system-sharing"])
+            bundleIdentifier: SystemWords.bundleIdentifier, timeout: 1)
+        session.launch(arguments: [SystemWords.systemSharing])
         let line: UInt = 123
         XCTAssertThrowsError(
-            try session.sees(.button("Absent destination"), file: "DeliveryTests.swift", line: line)
+            try session.sees(.button("Absent destination"), file: StaticWords.testFile, line: line)
         ) {
             guard let failure = $0 as? Failure else { return XCTFail("Expected Failure") }
-            XCTAssertEqual(failure.location.filePath, "DeliveryTests.swift")
+            XCTAssertEqual(failure.location.filePath, SystemWords.testFile)
             XCTAssertEqual(failure.location.line, line)
-            XCTAssertTrue(failure.description.contains("Share Alex"))
+            XCTAssertTrue(failure.description.contains(SystemWords.shareAlex))
         }
     }
 
     func test0008_7() throws {
         session = SystemSession(
-            bundleIdentifier: "org.may-journal.ui-testing-library.TestHost", timeout: 10)
-        session.launch(arguments: ["--system-sharing"])
-        try session.taps(.button("Share Alex"))
-        try session.taps(.button("Share card"))
+            bundleIdentifier: SystemWords.bundleIdentifier, timeout: 10)
+        session.launch(arguments: [SystemWords.systemSharing])
+        try session.taps(.button(SystemWords.shareAlex))
+        try session.taps(.button(SystemWords.shareCard))
         try session.dismissShare(.button("Close"))
-        _ = try session.sees(.button("Share Alex"))
+        _ = try session.sees(.button(SystemWords.shareAlex))
     }
 
     func test0008_8() throws {
         session = SystemSession(
-            bundleIdentifier: "org.may-journal.ui-testing-library.TestHost", timeout: 10)
-        session.launch(arguments: ["--system-sharing", "--scroll-share"])
+            bundleIdentifier: SystemWords.bundleIdentifier, timeout: 10)
+        session.launch(arguments: [SystemWords.systemSharing, "--scroll-share"])
         try session.scrolls(.down)
         try session.scrolls(.down)
         try session.scrolls(.down)
-        try session.taps(.button("Share Alex"))
-        _ = try session.sees(.button("Share card"))
+        try session.taps(.button(SystemWords.shareAlex))
+        _ = try session.sees(.button(SystemWords.shareCard))
     }
 
     func test0006_4() throws {
         session = SystemSession(
-            bundleIdentifier: "org.may-journal.ui-testing-library.TestHost", timeout: 10)
-        session.launch(arguments: ["--system-sharing", "--disabled-share"])
-        _ = try session.sees(.button("Share Alex"))
-        let button = try XCTUnwrap(session.elements().first { $0.label == "Share Alex" })
+            bundleIdentifier: SystemWords.bundleIdentifier, timeout: 10)
+        session.launch(arguments: [SystemWords.systemSharing, "--disabled-share"])
+        _ = try session.sees(.button(SystemWords.shareAlex))
+        let button = try XCTUnwrap(session.elements().first { $0.label == SystemWords.shareAlex })
         XCTAssertFalse(button.isEnabled)
-        XCTAssertThrowsError(try session.taps(.button("Share Alex"))) {
+        XCTAssertThrowsError(try session.taps(.button(SystemWords.shareAlex))) {
             XCTAssertTrue(String(describing: $0).contains("the control is disabled"))
         }
-        XCTAssertFalse(session.reads().contains("Share card"))
+        XCTAssertFalse(session.reads().contains(SystemWords.shareCard))
     }
 
     func test0008_9() throws {
@@ -133,16 +138,16 @@ final class SharingTests: XCTestCase {
     private func checkFailure(_ delivery: SharedDelivery, containing message: String) throws {
         XCTAssertThrowsError(
             try delivery.check(
-                message: "Alex's card", containing: ["Taylor"], excluding: [],
-                file: "DeliveryTests.swift", line: 123)
+                message: SystemWords.alexCard, containing: [SystemWords.taylor], excluding: [],
+                file: StaticWords.testFile, line: 123)
         ) {
             guard let failure = $0 as? Failure else {
                 return XCTFail("Expected located Failure: \($0)")
             }
-            XCTAssertEqual(failure.location.filePath, "DeliveryTests.swift")
+            XCTAssertEqual(failure.location.filePath, SystemWords.testFile)
             XCTAssertEqual(failure.location.line, 123)
             XCTAssertTrue(failure.description.contains(message), failure.description)
-            XCTAssertTrue(failure.description.contains("Alex's card"), failure.description)
+            XCTAssertTrue(failure.description.contains(SystemWords.alexCard), failure.description)
         }
     }
 }

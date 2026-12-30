@@ -128,4 +128,4 @@ Numbers on nodes and letters on arrows match the callout table; the code is in [
 | K   | The system session reuses elements, roles, queries and reports. | System and hosted tests read and fail alike. |
 | L   | The system session asks Siri and opens the share sheet. | Siri and sharing run outside the app's process. |
 | M   | The share sheet hands the shared items to the local destination. | The destination keeps only what the system delivers. |
-| N   | The sharing screen offers the local destination, as [SharingScreen](../../TestHost/Fixtures/SharingScreen.swift#L56) does. | Only received bytes prove what a destination got. |
+| N   | The sharing screen offers the local destination, as [SharingScreen](../../TestHost/Fixtures/SharingScreen.swift#L58) does. | Only received bytes prove what a destination got. |

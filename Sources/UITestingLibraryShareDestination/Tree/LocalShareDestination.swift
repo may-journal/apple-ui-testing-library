@@ -65,7 +65,7 @@ private final class ReceiptController: UIViewController {
         message.text = messages.joined(separator: "\n")
         message.numberOfLines = 0
         let done = UIButton(type: .system)
-        done.setTitle("Done", for: .normal)
+        done.setTitle(ReceiptWords.done, for: .normal)
         done.addAction(UIAction { [weak self] _ in self?.finished?() }, for: .touchUpInside)
         let stack = UIStackView(arrangedSubviews: [evidence, picture, message, done])
         stack.axis = .vertical

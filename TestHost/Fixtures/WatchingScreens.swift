@@ -9,7 +9,7 @@ struct FreezeScreen: View {
 
     var body: some View {
         VStack {
-            Button("Count") { count += 1 }
+            Button(Words.count) { count += 1 }
             Button("Count slowly") {
                 Thread.sleep(forTimeInterval: stall / .seconds(1))
                 count += 1
@@ -26,12 +26,12 @@ struct ShareScreen: View {
 
     var body: some View {
         #if canImport(UIKit)
-        Button("Share") { sharing = true }
+        Button(Words.share) { sharing = true }
             .sheet(isPresented: $sharing) { ActivitySheet() }
         #else
-        Button("Share") {
+        Button(Words.share) {
             guard let view = NSApp.windows.last(where: \.isVisible)?.contentView else { return }
-            NSSharingServicePicker(items: ["Note"])
+            NSSharingServicePicker(items: [Words.note])
                 .show(relativeTo: view.bounds, of: view, preferredEdge: .minY)
         }
         #endif
@@ -41,7 +41,7 @@ struct ShareScreen: View {
 #if canImport(UIKit)
 private struct ActivitySheet: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIActivityViewController {
-        UIActivityViewController(activityItems: ["Note"], applicationActivities: nil)
+        UIActivityViewController(activityItems: [Words.note], applicationActivities: nil)
     }
 
     func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}

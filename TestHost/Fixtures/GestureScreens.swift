@@ -7,7 +7,7 @@ struct DoubleTapScreen: View {
 
     var body: some View {
         VStack {
-            Text("Photo")
+            Text(Words.photo)
                 .onTapGesture(count: 2) { doubles += 1 }
                 .onTapGesture { singles += 1 }
             Text("Double taps: \(doubles)")
@@ -18,14 +18,14 @@ struct DoubleTapScreen: View {
 
 /// A row whose context menu offers Copy and Delete.
 struct ContextMenuScreen: View {
-    @State private var chosen = "Nothing chosen"
+    @State private var chosen = Words.nothingChosen
 
     var body: some View {
         VStack {
-            Text("Note")
+            Text(Words.note)
                 .contextMenu {
                     Button("Copy") { chosen = "Copied" }
-                    Button("Delete") { chosen = "Deleted" }
+                    Button(Words.delete) { chosen = Words.deleted }
                 }
             Text(chosen)
         }
@@ -40,7 +40,7 @@ struct SwipeScreen: View {
         VStack {
             Text(deleted ? "Milk deleted" : "Milk kept")
             List {
-                Text("Milk").swipeActions { Button("Delete") { deleted = true } }
+                Text(Words.milk).swipeActions { Button(Words.delete) { deleted = true } }
                 Text("Bread")
             }
         }
@@ -53,7 +53,7 @@ struct DragScreen: View {
 
     var body: some View {
         VStack(spacing: 40) {
-            Text("Milk").draggable("Milk")
+            Text(Words.milk).draggable(Words.milk)
             Text(basket.isEmpty ? "Basket empty" : "Basket: \(basket)")
                 .dropDestination(for: String.self) { items, _ in
                     basket = items.joined(separator: ", ")
@@ -66,7 +66,7 @@ struct DragScreen: View {
 #if canImport(UIKit)
 /// A list in edit mode whose rows a person reorders by their handles.
 struct ReorderScreen: View {
-    @State private var items = ["Eggs", "Milk", "Bread"]
+    @State private var items = ["Eggs", Words.milk, "Bread"]
 
     var body: some View {
         VStack {
@@ -88,8 +88,9 @@ struct AdjustScreen: View {
 
     var body: some View {
         VStack {
-            Slider(value: $volume, in: 0...10, step: 1) { Text("Volume") }.namedOnMac("Volume")
-            Stepper("Servings", value: $servings, in: 0...10).namedOnMac("Servings")
+            Slider(value: $volume, in: 0...10, step: 1) { Text(Words.volume) }.namedOnMac(
+                Words.volume)
+            Stepper(Words.servings, value: $servings, in: 0...10).namedOnMac(Words.servings)
             Text("Volume \(Int(volume))")
             Text("Servings \(servings)")
         }
@@ -114,8 +115,8 @@ struct HoverScreen: View {
 
     var body: some View {
         VStack(spacing: 40) {
-            Text("Card").onHover { hovering = $0 }
-            Text(hovering ? "Card hovered" : "Card at rest")
+            Text(Words.card).onHover { hovering = $0 }
+            Text(hovering ? "Card hovered" : Words.cardAtRest)
         }
     }
 }
@@ -127,7 +128,7 @@ struct PinchScreen: View {
 
     var body: some View {
         VStack(spacing: 40) {
-            Text("Map")
+            Text(Words.map)
                 .frame(width: 200, height: 200)
                 .contentShape(Rectangle())
                 .gesture(
@@ -148,7 +149,7 @@ struct DragByScreen: View {
 
     var body: some View {
         VStack(spacing: 40) {
-            Text("Card")
+            Text(Words.card)
                 .frame(width: 200, height: 200)
                 .contentShape(Rectangle())
                 .gesture(
