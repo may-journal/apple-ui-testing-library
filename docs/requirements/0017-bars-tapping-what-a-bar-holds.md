@@ -45,3 +45,14 @@ taps on a bar
          1. THEN that window hears the next key
       2. WHEN the screen closes
          1. THEN no key is lost
+6. Goes back past a bar
+   1. GIVEN Developer has pushed a page with buttons in its bars
+      1. WHEN I go back
+         1. THEN the page behind returns
+         2. THEN the next picture's file holds one act for it
+7. Taps Back by its name
+   1. GIVEN Developer has a bar whose Back is the system's own
+      1. WHEN I tap the button named Back
+         1. THEN it is pressed once
+      2. WHEN I go back while nothing else answers
+         1. THEN that Back is pressed for me

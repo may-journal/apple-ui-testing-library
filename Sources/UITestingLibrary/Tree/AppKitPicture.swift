@@ -6,10 +6,24 @@ extension Backend {
     /// Nil, since a Mac app's window is not the size of the Mac's screen.
     static let deviceSize: CGSize? = nil
 
+    /// How the window is made. A capture run makes it as SwiftUI makes an app's own, with three
+    /// buttons and the page under the bar.
+    static var windowStyle: NSWindow.StyleMask {
+        guard CaptureRun.current != nil else { return .titled }
+        return [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
+    }
+
+    /// What the Mac calls the app, which SwiftUI titles its windows with.
+    static var appName: String {
+        let names = ["CFBundleDisplayName", "CFBundleName"]
+        return names.lazy.compactMap { Bundle.main.object(forInfoDictionaryKey: $0) as? String }
+            .first ?? ProcessInfo.processInfo.processName
+    }
+
     /// The room an app has in a window of `size`, below its title bar.
     static func contentSize(inWindow size: CGSize) -> CGSize {
         NSWindow.contentRect(
-            forFrameRect: CGRect(origin: .zero, size: size), styleMask: .titled
+            forFrameRect: CGRect(origin: .zero, size: size), styleMask: windowStyle
         ).size
     }
 
@@ -99,6 +113,7 @@ package final class Pose {
     /// Hides the cursor of a field that has come to be edited since; whether there was one.
     @discardableResult
     package func follows() -> Bool {
+        FrontLook.moves(to: window)
         let front = Backend.frontWindow(of: window)
         guard let now = front.firstResponder as? NSTextView, now !== editor else { return false }
         givesCursorBack()

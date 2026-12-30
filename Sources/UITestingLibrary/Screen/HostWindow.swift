@@ -52,12 +52,16 @@ public final class HostWindow {
     }
     #else
     let window: HeadlessWindow
+    /// The app's own window whose keys a sheet would take for good.
+    private weak var keyHolder = Backend.keyHolder
 
     init<Content: View>(size: ScreenSize, look: Look, content: Content) throws {
         self.size = size
         window = HeadlessWindow(
             contentRect: CGRect(origin: Backend.offScreenOrigin, size: size.points),
-            styleMask: [.titled], backing: .buffered, defer: false)
+            styleMask: Backend.windowStyle, backing: .buffered, defer: false)
+        // A page that names itself changes this, as it does in a window of the app's own.
+        if CaptureRun.current != nil { window.title = Backend.appName }
         let host = HeadlessHostingView(
             rootView: content.transaction { $0.disablesAnimations = true }
                 .transformEnvironment(\.dynamicTypeSize) { $0 = look.textSize ?? $0 })
@@ -87,6 +91,7 @@ public final class HostWindow {
         if let sheet = window.attachedSheet { window.endSheet(sheet) }
         window.contentView = nil
         window.orderOut(nil)
+        if Backend.keyHolder !== keyHolder { Backend.keyHolder = keyHolder }
     }
     #endif
 }
@@ -142,6 +147,14 @@ final class HeadlessWindow: NSWindow {
     /// AppKit asks this as a menu closes, taking this for the window that had the keys. The app's
     /// own window keeps them, since no window gets them back once this one closes.
     override func makeKey() {}
+
+    /// Whether the window draws as the front one of the app in front, as it does for a picture.
+    var looksInFront = false
+
+    /// AppKit asks this for the close, minimize and zoom buttons, which keep their colors under a
+    /// sheet.
+    @objc(_hasActiveAppearanceForStandardWindowButton:)
+    private func hasActiveButton(_ button: UInt) -> Bool { looksInFront }
 
     /// AppKit pulls a window back onto a display; this one stays where it was placed.
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect {

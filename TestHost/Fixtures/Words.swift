@@ -12,6 +12,7 @@ enum Words {
     static let darkAppearance = "Dark appearance"
     static let deleted = "Deleted"
     static let deletesDraft = "Delete the draft?"
+    static let detailPage = "Detail page"
     static let details = "Details"
     static let disabled = "disabled"
     static let editingFirst = "Editing first"
@@ -22,6 +23,7 @@ enum Words {
     static let groceries = "Groceries"
     static let importing = "Import"
     static let imported = "Imported"
+    static let inFront = "In front"
     static let item = "Item"
     static let light = "light"
     static let lightAppearance = "Light appearance"
@@ -34,6 +36,7 @@ enum Words {
     static let next = "Next"
     static let note = "Note"
     static let notSaved = "Not saved"
+    static let back = "Back"
     static let nothingChosen = "Nothing chosen"
     static let oatMilk = "Oat milk"
     static let done = ReceiptWords.done

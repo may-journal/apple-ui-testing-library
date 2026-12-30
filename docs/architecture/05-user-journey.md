@@ -46,8 +46,8 @@ flowchart TB
     sees(10 Sees the result<br/>Req 0004, 0006, 0010):::action
     close(11 Close the screen<br/>Req 0001):::action
     passes[12 Passes<br/>Req 0005]:::screen
-    moment(20 Name a moment<br/>Req 0015, 0016):::action
-    picture[21 Picture and its file<br/>Req 0015, 0016]:::screen
+    moment(20 Name a moment<br/>Req 0015, 0016, 0018):::action
+    picture[21 Picture and its file<br/>Req 0015, 0016, 0018]:::screen
     launch(13 Launch the app on a simulator<br/>Req 0008):::action
     tap(14 Find, scroll and tap in the app<br/>Req 0005, 0006, 0008):::action
     siri(15 Ask Siri<br/>Req 0007):::action

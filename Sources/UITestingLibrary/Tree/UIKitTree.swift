@@ -81,8 +81,10 @@ extension Backend {
     private static let traitRoles: [(UIAccessibilityTraits, Role)] = [
         (.button, .button), (.link, .link), (.header, .heading), (.image, .image),
         (.staticText, .text), (.searchField, .searchField), (.adjustable, .adjustable),
-        (.toggleButton, .toggle), (.selected, .selected),
+        (.toggleButton, .toggle), (.selected, .selected), (backButton, .button),
     ]
+    /// The trait a bar's own Back has in place of a button's, which UIKit names only in private.
+    static let backButton = UIAccessibilityTraits(rawValue: 1 << 27)
 
     private static func roles(of object: NSObject) -> Set<Role> {
         let traits = object.accessibilityTraits

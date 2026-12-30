@@ -104,7 +104,7 @@ struct StackScreen: View {
         NavigationStack {
             VStack {
                 Text("Front page")
-                NavigationLink(Words.details) { Text("Detail page") }
+                NavigationLink(Words.details) { Text(Words.detailPage) }
             }
         }
     }

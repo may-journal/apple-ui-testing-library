@@ -70,3 +70,21 @@ struct SubmenuScreen: View {
         }
     }
 }
+
+/// A stack whose front page opens a detail page, each with buttons in its bars.
+struct BarStackScreen: View {
+    var body: some View {
+        NavigationStack {
+            NavigationLink(Words.details) {
+                Text(Words.detailPage)
+                    .toolbar {
+                        ToolbarItem(placement: .primaryAction) { Button(Words.save) {} }
+                        #if os(iOS)
+                        ToolbarItem(placement: .bottomBar) { Button(Words.share) {} }
+                        #endif
+                    }
+            }
+            .toolbar { ToolbarItem { Button(Words.add) {} } }
+        }
+    }
+}

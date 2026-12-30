@@ -44,6 +44,9 @@ public final class Screen {
     package var story = Story()
     /// The screen open now, if any.
     public private(set) static var open: Screen?
+    /// Whether the open screen outlived its test, which failed before it could close it: no user or
+    /// test holds it any more.
+    static var isAbandoned: Bool { isKnownUniquelyReferenced(&open) }
 
     private init(window: HostWindow) {
         self.window = window

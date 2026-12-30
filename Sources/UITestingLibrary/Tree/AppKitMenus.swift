@@ -70,6 +70,9 @@ private final class OpenMenu: NSObject {
     var menu: NSMenu?
     /// The menu AppKit tracks, which outlasts `menu` while a cancelled menu unwinds.
     var tracking: NSMenu?
+    /// Looks for an abandoned menu while one is tracked, since AppKit waits in it for good and the
+    /// test run would never end.
+    private var lookout: Timer?
 
     static func watch() {
         guard !watching else { return }
@@ -88,12 +91,22 @@ private final class OpenMenu: NSObject {
         menu = note.object as? NSMenu
         tracking = menu
         if Screen.open == nil { Backend.closeMenu() }
+        lookout?.invalidate()
+        let timer = Timer(timeInterval: 0.25, repeats: true) { _ in
+            MainActor.assumeIsolated { if Screen.isAbandoned { Backend.closeMenu() } }
+        }
+        // A tracked menu runs the loop in a mode of its own, which the common modes hold.
+        RunLoop.main.add(timer, forMode: .common)
+        lookout = timer
     }
 
     @objc private func ended(_ note: Notification) {
         let ended = note.object as? NSMenu
         if menu === ended || tracking === ended { menu = nil }
-        if tracking === ended { tracking = nil }
+        if tracking === ended {
+            tracking = nil
+            lookout?.invalidate()
+        }
     }
 }
 #endif

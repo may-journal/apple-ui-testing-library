@@ -44,7 +44,7 @@ extension UITestingLibraryTests {
             let screen = try Screen.render { StackScreen() }
             let user = User(screen)
             try await user.taps(.button(Words.details))
-            try await user.sees(.text("Detail page"))
+            try await user.sees(.text(Words.detailPage))
             try await user.goesBack()
             try await user.sees(.text("Front page"))
             try screen.close()

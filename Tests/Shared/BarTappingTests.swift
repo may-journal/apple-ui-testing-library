@@ -52,5 +52,21 @@ extension UITestingLibraryTests {
                     == [Words.more, Words.filter, Words.starred])
             try screen.close()
         }
+
+        @Test func test0017_6() async throws {
+            let script = try CaptureScript()
+            defer { script.ends() }
+            let screen = try Screen.render { BarStackScreen() }
+            let user = User(screen)
+            try await user.taps(.button(Words.details))
+            try await user.sees(.text(Words.detailPage))
+            try await user.goesBack()
+            try await user.sees(.button(Words.add))
+            try await user.doesNotSee(.text(Words.detailPage))
+            try await shutter.moment("front")
+            let acts = try script.moment("0017.6-front").taps
+            #expect(acts.count == 2 && acts.last?.action == "go back")
+            try screen.close()
+        }
     }
 }
