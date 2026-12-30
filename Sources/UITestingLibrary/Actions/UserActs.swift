@@ -73,7 +73,8 @@ extension User {
         file: StaticString = #filePath, line: UInt = #line
     ) async throws {
         try await Timing.measure(.types) {
-            try await editsField(Act("type"), SourceLocation(file: file, line: line)) {
+            notesTyped(text)
+            try await editsField(Act("type"), types: true, SourceLocation(file: file, line: line)) {
                 Backend.type(text, in: screen.window)
             }
         }
@@ -138,12 +139,13 @@ extension User {
 
     /// Runs `edit` once a field is being edited, then finishes `act`.
     func editsField(
-        _ act: Act, _ location: SourceLocation, _ edit: @MainActor () -> Bool
+        _ act: Act, types: Bool = false, _ location: SourceLocation,
+        _ edit: @MainActor () -> Bool
     ) async throws {
         guard await wait.until(edit) else {
             throw failure("No field is being edited", location)
         }
-        await finishes(act)
+        await finishes(act, types: types)
     }
 
     /// The one actionable element `query` finds, waiting for it.

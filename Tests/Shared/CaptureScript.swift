@@ -17,9 +17,13 @@ final class CaptureScript {
     private static let look = "SCREENSHOT_LOOK"
     private static let window = "SCREENSHOT_WINDOW"
     private static let given = ProcessInfo.processInfo.environment[shutter]
+    /// The variables as they were, which a real capture run set for every test.
+    private let before = ProcessInfo.processInfo.environment
     let folder: URL
     /// The name and the words of each request, in order.
     private(set) var requests: [String: String] = [:]
+    /// What the app was showing at each picture.
+    private(set) var shots: [String: Shot] = [:]
     private var answering: Task<Void, Never>?
 
     init(look: String? = nil, window: CGSize? = nil) throws {
@@ -32,13 +36,21 @@ final class CaptureScript {
         if let window {
             setenv(Self.window, "\(Int(window.width))x\(Int(window.height))", 1)
         }
-        if Self.given == nil { answering = Task { await answers() } }
+        answering = Task { await answers() }
     }
 
-    /// Ends the capture run, so the next test is a normal one.
+    /// Makes this a normal run until the closure returned is called.
+    static func pausesRun() -> () -> Void {
+        unsetenv(shutter)
+        return { if let given { setenv(shutter, given, 1) } }
+    }
+
+    /// Ends the capture run this started, so the next test is as it was.
     func ends() {
         answering?.cancel()
-        for name in [Self.shutter, Self.look, Self.window] { unsetenv(name) }
+        for name in [Self.shutter, Self.look, Self.window] {
+            if let value = before[name] { setenv(name, value, 1) } else { unsetenv(name) }
+        }
         if Self.given == nil { try? FileManager.default.removeItem(at: folder) }
     }
 
@@ -48,6 +60,14 @@ final class CaptureScript {
                 let title = wants.deletingPathExtension()
                 let words = (try? String(contentsOf: wants, encoding: .utf8)) ?? ""
                 requests[title.lastPathComponent] = words
+                #if canImport(UIKit)
+                shots[title.lastPathComponent] = .current()
+                #else
+                shots[title.lastPathComponent] = .current(
+                    Int(words).flatMap { NSApp.window(withWindowNumber: $0) })
+                #endif
+                // The real script shoots, and this only looks on.
+                guard Self.given == nil else { continue }
                 shoots(words, to: title.appendingPathExtension("png"))
                 try? FileManager.default.moveItem(
                     at: wants, to: title.appendingPathExtension("taken"))

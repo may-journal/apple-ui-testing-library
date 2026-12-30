@@ -19,13 +19,15 @@ SIMULATOR_TYPE ?= iPhone 17
 # and a menu control's tap. The pictures run there too, since a capture run does.
 SIMULATOR_SUITE = UITestingLibraryTests/UITestingLibraryTests
 SIMULATOR_TESTS = $(SIMULATOR_SUITE)/Touching $(SIMULATOR_SUITE)/Gesturing/test0011_1() \
-	$(SIMULATOR_SUITE)/Acting/test0003_7() $(SIMULATOR_SUITE)/Picturing
+	$(SIMULATOR_SUITE)/Acting/test0003_7() $(SIMULATOR_SUITE)/Picturing \
+	$(SIMULATOR_SUITE)/BusyPicturing $(SIMULATOR_SUITE)/PhonePicturing
 XCODEBUILD = xcodebuild -project $(PROJECT) -derivedDataPath $(DERIVED_DATA)
 # YES only under requirements-coverage, whose script reads PROFILE_DATA after each run.
 CODE_COVERAGE ?= NO
 PROFILE_DATA = $(DERIVED_DATA)/Build/ProfileData
 COVERAGE_DIR = .build/coverage
-LIBRARY_SOURCES = Sources/UITestingLibrary
+# The targets the hosted bundles run; the other two need a system test.
+LIBRARY_SOURCES = Sources/UITestingLibrary Sources/UITestingLibraryPictures
 IOS_TEST_BINARY = $(DERIVED_DATA)/Build/Products/Debug-iphoneos/TestHost.app/PlugIns/UITestingLibraryTests.xctest/UITestingLibraryTests
 MAC_TEST_BINARY = $(DERIVED_DATA)/Build/Products/Debug/TestHostMac.app/Contents/PlugIns/UITestingLibraryTestsMac.xctest/Contents/MacOS/UITestingLibraryTestsMac
 

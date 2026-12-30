@@ -37,9 +37,8 @@ named moments
          1. THEN the picture shows the change
 5. Saves what the test did
    1. GIVEN Developer has a test with two named moments
-   2. GIVEN it types before the first
-   3. GIVEN it types again before the second
-   4. GIVEN it taps before the second
+   2. GIVEN it types before each
+   3. GIVEN the app shows the typed words again
       1. WHEN I read their files
          1. THEN each lists its acts by label
          2. THEN the second names the first

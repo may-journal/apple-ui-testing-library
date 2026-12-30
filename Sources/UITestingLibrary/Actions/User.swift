@@ -45,9 +45,19 @@ public struct User {
         return match.node
     }
 
-    /// Notes `act` for a capture run, then waits for the screen to settle.
-    func finishes(_ act: Act) async {
-        ActLog.note(act)
+    /// Notes `act` for a capture run, then waits for the screen to settle. An act that `types`
+    /// also notes what its field then holds, so no file shows it.
+    func finishes(_ act: Act, types: Bool = false) async {
+        let isCapturing = CaptureRun.current != nil
+        if isCapturing { screen.story.acts.append(act) }
         _ = await wait.settle(screen)
+        if isCapturing, types, let text = Backend.editedText(in: screen.window) {
+            TypedWords.note(text)
+        }
+    }
+
+    /// Notes `text` a test is about to type, for a capture run.
+    func notesTyped(_ text: String) {
+        if CaptureRun.current != nil { TypedWords.note(text) }
     }
 }

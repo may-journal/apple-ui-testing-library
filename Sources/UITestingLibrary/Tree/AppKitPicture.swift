@@ -20,7 +20,7 @@ extension Backend {
 
     /// Where `frame`, as an element read it, sits in the picture of the whole window, in shares
     /// of its sides. AppKit counts up from the bottom, and a sheet has a window of its own.
-    package static func place(of frame: CGRect, in window: HostWindow) -> CGRect {
+    private static func place(of frame: CGRect, in window: HostWindow) -> CGRect {
         let whole = window.window.frame
         let drawn = frontWindow(of: window.window).convertToScreen(frame)
         return CGRect(
@@ -52,26 +52,71 @@ extension Backend {
         return bitmap.bitmapData.map { Data(bytes: $0, count: bitmap.bytesPerPlane) } ?? Data()
     }
 
-    /// Stands the window on the first display, behind every other, and hides its blinking cursor.
-    /// A script cannot shoot a window no display shows; the closure returned undoes both.
-    package static func pose(_ window: HostWindow) -> @MainActor () -> Void {
+    /// The text in the field being edited, if one is.
+    static func editedText(in window: HostWindow) -> String? {
+        (frontWindow(of: window.window).firstResponder as? NSTextView)?.string
+    }
+
+    /// Where the element sits in the picture, in shares of its sides, as far as the scroll views
+    /// it is in show it.
+    package static func place(of node: Node, in window: HostWindow) -> CGRect {
+        let front = frontWindow(of: window.window)
+        var shown = node.element.frame
+        var holder = node.object.accessibilityParent?() as AnyObject?
+        while let current = holder, !(current is NSWindow) {
+            if current.accessibilityRole?() == .scrollArea {
+                shown = shown.intersection(
+                    front.convertFromScreen(current.accessibilityFrame?() ?? .zero))
+            }
+            holder = current.accessibilityParent?() as AnyObject?
+        }
+        return shown.isEmpty ? .null : place(of: shown, in: window)
+    }
+}
+
+/// The window held ready for a picture, on the first display behind every other, without a
+/// blinking cursor. A script cannot shoot a window that no display shows.
+@MainActor
+package final class Pose {
+    private let window: HeadlessWindow
+    private let level: NSWindow.Level
+    private var editor: NSTextView?
+    private var cursor: NSColor?
+
+    package init(_ window: HostWindow) {
         let shown = window.window
-        let editor = frontWindow(of: shown).firstResponder as? NSTextView
-        let cursor = editor?.insertionPointColor
-        editor?.insertionPointColor = .clear
-        let level = shown.level
+        self.window = shown
+        level = shown.level
         shown.level = NSWindow.Level(rawValue: NSWindow.Level.normal.rawValue - 1)
         if let display = NSScreen.screens.first?.frame {
             shown.posedOrigin = CGPoint(x: display.minX, y: display.maxY - shown.frame.height)
         }
         shown.setFrame(shown.frame, display: true)
         shown.orderBack(nil)
-        return {
-            editor?.insertionPointColor = cursor
-            shown.posedOrigin = nil
-            shown.level = level
-            shown.setFrame(shown.frame, display: false)
-        }
+        follows()
+    }
+
+    /// Hides the cursor of a field that has come to be edited since; whether there was one.
+    @discardableResult
+    package func follows() -> Bool {
+        let front = Backend.frontWindow(of: window)
+        guard let now = front.firstResponder as? NSTextView, now !== editor else { return false }
+        givesCursorBack()
+        (editor, cursor) = (now, now.insertionPointColor)
+        now.insertionPointColor = .clear
+        return true
+    }
+
+    /// Puts back all the pose changed.
+    package func ends() {
+        givesCursorBack()
+        window.posedOrigin = nil
+        window.level = level
+        window.setFrame(window.frame, display: false)
+    }
+
+    private func givesCursorBack() {
+        editor?.insertionPointColor = cursor
     }
 }
 #endif

@@ -25,7 +25,7 @@ extension Backend {
     }
 
     /// Where `frame`, as an element read it, sits in the picture, in shares of its sides.
-    package static func place(of frame: CGRect, in window: HostWindow) -> CGRect {
+    private static func place(of frame: CGRect, in window: HostWindow) -> CGRect {
         let size = pictureSize(window)
         let drawn = window.window.convert(frame, to: nil)
         return CGRect(
@@ -47,27 +47,60 @@ extension Backend {
         return image.cgImage?.dataProvider?.data as Data? ?? Data()
     }
 
-    /// Readies the screen for a picture, and returns what puts it back. It hides
-    /// the keyboard, the cursor and an iPad's status bar, which holds the date.
-    package static func pose(_ window: HostWindow) -> @MainActor () -> Void {
-        let field = editing(in: window.window) as? UIView
-        setsKeyboard(UIView(), of: field)
-        let tint = field?.tintColor
-        field?.tintColor = .clear
-        let cover = window.size.isRegularWidth ? hidesStatusBar(over: window.window) : nil
-        return {
-            setsKeyboard(nil, of: field)
-            field?.tintColor = tint
-            cover?.isHidden = true
-        }
+    /// The text in the field being edited, if one is.
+    static func editedText(in window: HostWindow) -> String? {
+        let field = editing(in: window.window)
+        return (field as? UITextField)?.text ?? (field as? UITextView)?.text
     }
 
-    /// Swaps the keyboard for `keyboard`, or back with nil. The field stays the one being edited,
-    /// so the test can type on after its picture.
-    private static func setsKeyboard(_ keyboard: UIView?, of field: UIView?) {
-        if let field = field as? UITextField { field.inputView = keyboard }
-        if let field = field as? UITextView { field.inputView = keyboard }
-        field?.reloadInputViews()
+    /// Where the element sits in the picture, in shares of its sides, as far as the scroll views
+    /// it is in show it.
+    package static func place(of node: Node, in window: HostWindow) -> CGRect {
+        let shown = pages(holding: node.object as? NSObject).reduce(node.element.frame) {
+            $0.intersection($1.convert($1.bounds, to: window.window))
+        }
+        return shown.isEmpty ? .null : place(of: shown, in: window)
+    }
+}
+
+/// The screen held ready for a picture, without the keyboard, the cursor or the status bar of an
+/// iPad, which holds the date. The field being edited stays so, and the test can type on after.
+@MainActor
+package final class Pose {
+    private let window: HostWindow
+    private let cover: UIWindow?
+    private var field: UIView?
+    private var undo: @MainActor () -> Void = {}
+
+    package init(_ window: HostWindow) {
+        self.window = window
+        cover = window.size.isRegularWidth ? Self.hidesStatusBar(over: window.window) : nil
+        follows()
+    }
+
+    /// Poses a field that has come to be edited since, and hides a cursor whose color came back.
+    /// Returns whether it changed anything.
+    @discardableResult
+    package func follows() -> Bool {
+        guard let now = Backend.editing(in: window.window) as? UIView else { return false }
+        if now !== field {
+            undo()
+            field = now
+            let (tint, givesBack) = (now.tintColor, (now as? KeyboardField)?.hidesKeyboard())
+            undo = {
+                now.tintColor = tint
+                givesBack?()
+            }
+        }
+        guard now.tintColor.cgColor.alpha > 0 else { return false }
+        now.tintColor = .clear
+        return true
+    }
+
+    /// Puts back all the pose hid.
+    package func ends() {
+        undo()
+        cover?.isHidden = true
     }
 
     /// Shows a clear window over the app whose page has no status bar.
@@ -79,6 +112,39 @@ extension Backend {
         cover.isUserInteractionEnabled = false
         cover.isHidden = false
         return cover
+    }
+}
+
+/// A field whose keyboard, and the bars over it, can be swapped.
+@MainActor
+protocol KeyboardField: UIView, UITextInputTraits {
+    var inputView: UIView? { get set }
+    var inputAccessoryView: UIView? { get set }
+    var autocorrectionType: UITextAutocorrectionType { get set }
+}
+
+extension UITextField: KeyboardField {}
+extension UITextView: KeyboardField {}
+
+extension KeyboardField {
+    /// Gives the field an empty keyboard with no bars, and returns what gives its own back. An
+    /// iPad floats a bar of suggestions and shortcuts even over an empty keyboard.
+    func hidesKeyboard() -> @MainActor () -> Void {
+        let (keyboard, bar, corrects) = (inputView, inputAccessoryView, autocorrectionType)
+        let shortcuts = inputAssistantItem
+        let (leading, trailing) = (
+            shortcuts.leadingBarButtonGroups, shortcuts.trailingBarButtonGroups
+        )
+        (inputView, inputAccessoryView, autocorrectionType) = (UIView(), nil, .no)
+        (shortcuts.leadingBarButtonGroups, shortcuts.trailingBarButtonGroups) = ([], [])
+        reloadInputViews()
+        return {
+            (self.inputView, self.inputAccessoryView) = (keyboard, bar)
+            self.autocorrectionType = corrects
+            shortcuts.leadingBarButtonGroups = leading
+            shortcuts.trailingBarButtonGroups = trailing
+            self.reloadInputViews()
+        }
     }
 }
 

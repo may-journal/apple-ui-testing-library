@@ -4,7 +4,7 @@ import Foundation
 /// backend behind this type (ADR 0006).
 @MainActor
 public struct AccessibilityTree {
-    let nodes: [Node]
+    package let nodes: [Node]
 
     /// The elements a person can reach, in reading order, on and off screen. Those off
     /// screen are read on first use.

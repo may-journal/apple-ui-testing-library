@@ -26,6 +26,8 @@ extension UITestingLibraryTests {
         }
 
         @Test func test0015_2() async throws {
+            let resumes = CaptureScript.pausesRun()
+            defer { resumes() }
             var steps = 0
             let shutter = Shutter { steps += 1 }
             let screen = try Screen.render { RedButtonScreen() }
@@ -70,27 +72,27 @@ extension UITestingLibraryTests {
         @Test func test0015_5() async throws {
             let script = try CaptureScript()
             defer { script.ends() }
-            let screen = try Screen.render { RequiredItemScreen() }
+            let screen = try Screen.render { EchoScreen() }
             let user = User(screen)
-            try await user.types(Words.milk)
-            try await user.presses("k")
+            try await user.types(Words.oatMilk)
+            try await user.presses("s")
+            try await user.taps(.button(Words.add))
             try await shutter.moment("typed")
+            try await user.taps(.button("Oat milks"))
             // The picture left the field as it was, so the test types on.
-            try await user.types(Words.milk)
-            try await user.taps(.button(Words.save))
-            try await shutter.moment("saved")
+            try await user.types(Words.price)
+            try await shutter.moment("echoed")
             let first = "0015.5-typed"
             let typed = try script.moment(first)
             #expect(typed.after == nil)
-            #expect(typed.taps.map(\.action).joined(separator: ", ") == "type, press")
-            #expect(typed.taps.allSatisfy { $0.label == nil && $0.role == nil })
-            let saved = try script.moment("0015.5-saved")
-            #expect(saved.after == first)
-            #expect(saved.taps.first?.action == typed.taps.first?.action)
-            #expect(saved.taps.last == .init(action: "tap", label: Words.save, role: "button"))
-            #expect(saved.taps.count == 2)
-            for title in [first, "0015.5-saved"] {
-                #expect(!(try script.words(title).contains(Words.milk)))
+            #expect(typed.taps.map(\.action).joined(separator: ", ") == "type, press, tap")
+            #expect(typed.taps.map(\.label) == [nil, nil, Words.add])
+            #expect(typed.parts.map(\.label).contains(Words.add))
+            let echoed = try script.moment("0015.5-echoed")
+            #expect(echoed.after == first)
+            #expect(echoed.taps.first == .init(action: "tap", label: nil, role: "button"))
+            for title in [first, "0015.5-echoed"] {
+                #expect(!(try script.words(title).contains(Words.oatMilk)))
             }
             try screen.close()
         }
@@ -120,20 +122,23 @@ extension UITestingLibraryTests {
         }
 
         @Test func test0015_7() async throws {
-            for (look, label) in [("light", Words.lightAppearance), ("dark", Words.darkAppearance)]
-            {
+            for (look, label) in [
+                (Words.light, Words.lightAppearance), (Words.dark, Words.darkAppearance),
+            ] {
                 let script = try CaptureScript(look: look, window: CGSize(width: 700, height: 500))
                 defer { script.ends() }
-                let screen = try Screen.render { AppearanceScreen() }
+                let screen = try Screen.render { RoomScreen() }
                 #expect(screen.window.size.isRegularWidth)
                 try await shutter.moment(look)
                 let title = "0015.7-\(look)"
-                #expect(try script.moment(title).parts.map(\.label) == [label])
+                let labels = try script.moment(title).parts.map(\.label)
+                #expect(labels.contains(label))
                 let image = try script.picture(title).image
                 #if os(macOS)
                 #expect(abs(Double(image.width) / Double(image.height) - 1.4) < 0.01)
                 #else
                 #expect(image.width > 0)
+                #expect(labels.contains("700 by 500"))
                 #endif
                 try screen.close()
             }

@@ -5,6 +5,8 @@ set -euo pipefail
 
 : "${COVERAGE_DIR:?}" "${PROFILE_DATA:?}" "${LIBRARY_SOURCES:?}" "${IOS_TEST_BINARY:?}" "${MAC_TEST_BINARY:?}"
 
+read -ra sources <<<"$LIBRARY_SOURCES"
+
 # keep_profile name: move one platform's merged profile into COVERAGE_DIR.
 keep_profile() {
   mv "$PROFILE_DATA"/*/Coverage.profdata "$COVERAGE_DIR/$1.profdata"
@@ -13,7 +15,7 @@ keep_profile() {
 # export_lines name binary: the library's per-line hits from one platform's run, kept as an .lcov file in COVERAGE_DIR.
 export_lines() {
   xcrun llvm-cov export -format=lcov -instr-profile="$COVERAGE_DIR/$1.profdata" \
-    "$2" "$LIBRARY_SOURCES" >"$COVERAGE_DIR/$1.lcov"
+    "$2" "${sources[@]}" >"$COVERAGE_DIR/$1.lcov"
 }
 
 # print_coverage label lcov-files...: count each file and line once.
@@ -39,7 +41,7 @@ keep_profile mac
 export_lines ios "$IOS_TEST_BINARY"
 export_lines mac "$MAC_TEST_BINARY"
 
-echo "Line coverage of $LIBRARY_SOURCES/ under the requirement tests:"
+echo "Line coverage of $LIBRARY_SOURCES under the requirement tests:"
 print_coverage iOS "$COVERAGE_DIR/ios.lcov"
 print_coverage macOS "$COVERAGE_DIR/mac.lcov"
 print_coverage Combined "$COVERAGE_DIR/ios.lcov" "$COVERAGE_DIR/mac.lcov"

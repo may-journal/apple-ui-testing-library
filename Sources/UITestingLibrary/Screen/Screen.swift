@@ -40,6 +40,8 @@ public final class Screen {
     public let window: HostWindow
     /// Whether any read of this screen found an element.
     public internal(set) var canary = Canary.readNothing
+    /// What the test did here, which a capture run keeps.
+    package var story = Story()
     /// The screen open now, if any.
     public private(set) static var open: Screen?
 
@@ -56,7 +58,6 @@ public final class Screen {
     ) throws -> Screen {
         open?.window.close()
         open = nil
-        ActLog.opens()
         let run = CaptureRun.current
         do {
             let screen = try Timing.measure(.render) {

@@ -95,7 +95,7 @@ extension Backend {
     }
 
     /// The scroll views holding the element, nearest first.
-    private static func pages(holding object: NSObject?) -> [UIScrollView] {
+    static func pages(holding object: NSObject?) -> [UIScrollView] {
         var container = object
         while let next = container, !(next is UIView) { container = next.accessibilityParent }
         var view = container as? UIView

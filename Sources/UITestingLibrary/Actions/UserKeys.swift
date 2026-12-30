@@ -31,7 +31,7 @@ extension User {
                     "No field is being edited, and no shortcut answers \(key)",
                     SourceLocation(file: file, line: line))
             }
-            await finishes(Act(key, with: modifiers))
+            await finishes(Act(key, with: modifiers), types: key.changesText)
         }
     }
 
@@ -96,7 +96,7 @@ extension User {
         file: StaticString = #filePath, line: UInt = #line
     ) async throws {
         try await Timing.measure(.cuts) {
-            try await editsField(Act("cut"), SourceLocation(file: file, line: line)) {
+            try await editsField(Act("cut"), types: true, SourceLocation(file: file, line: line)) {
                 Backend.edit(.cut, in: screen.window)
             }
         }
@@ -109,8 +109,12 @@ extension User {
         file: StaticString = #filePath, line: UInt = #line
     ) async throws {
         try await Timing.measure(.pastes) {
-            if let text { Backend.putOnClipboard(text) }
-            try await editsField(Act("paste"), SourceLocation(file: file, line: line)) {
+            if let text {
+                notesTyped(text)
+                Backend.putOnClipboard(text)
+            }
+            try await editsField(Act("paste"), types: true, SourceLocation(file: file, line: line))
+            {
                 Backend.edit(.paste, in: screen.window)
             }
         }

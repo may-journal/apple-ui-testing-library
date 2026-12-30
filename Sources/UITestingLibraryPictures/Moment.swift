@@ -3,7 +3,7 @@ import Foundation
 import UITestingLibrary
 
 /// What a picture shows and what led to it, saved beside the picture as JSON. It holds labels
-/// and roles, and never a value or the words a test typed.
+/// and roles, and never a value or the words this test typed, even where the app shows them.
 @MainActor
 struct Moment {
     private struct Saved: Encodable {
@@ -15,23 +15,15 @@ struct Moment {
         let parts: [NamedPart]
     }
 
-    /// The pictures the test now running took, in order. One taken twice means the test began
-    /// again.
-    private static var taken: (requirement: String, titles: [String]) = ("", [])
-
     private let saved: Saved
 
-    /// The moment `window` shows now. It takes the acts the test did since its last picture, so
-    /// the next moment begins from here.
-    init(requirement: String, moment: String, step: String?, title: String, window: HostWindow) {
-        if Self.taken.requirement != requirement || Self.taken.titles.contains(title) {
-            Self.taken = (requirement, [])
-        }
-        let after = Self.taken.titles.last
-        Self.taken.titles.append(title)
+    /// The moment `screen` shows now, with what the test did there since its last picture.
+    init(requirement: String, name: String, step: String?, screen: Screen) {
+        let typed = TypedWords.typed(by: requirement)
         saved = Saved(
-            requirement: requirement, moment: moment, step: step, after: after,
-            taps: ActLog.takes(sinceOpening: after == nil), parts: Self.parts(in: window))
+            requirement: requirement, moment: name, step: step, after: screen.story.picture,
+            taps: screen.story.acts.map { $0.hiding(typed) },
+            parts: Self.parts(of: screen, hiding: typed))
     }
 
     /// The JSON the file holds.
@@ -48,15 +40,16 @@ struct Moment {
         test.prefixMatch(of: /test(\d{4})_(\d+)(?!\d)/).map { "\($0.1).\($0.2)" }
     }
 
-    /// Every element on screen that has a label and a place in the picture.
-    private static func parts(in window: HostWindow) -> [NamedPart] {
-        guard let screen = Screen.open else { return [] }
-        return AccessibilityTree.read(screen).onScreen.compactMap { element in
-            let place = Backend.place(of: element.frame, in: window)
+    /// Every element on screen that has a label and a place in the picture, but for one that shows
+    /// what the test typed.
+    private static func parts(of screen: Screen, hiding typed: TypedWords) -> [NamedPart] {
+        AccessibilityTree.read(screen).nodes.filter(\.isOnScreen).compactMap { node in
+            let place = Backend.place(of: node, in: screen.window)
                 .intersection(CGRect(x: 0, y: 0, width: 1, height: 1))
-            guard !element.label.isEmpty, !place.isEmpty else { return nil }
+            let label = node.element.label
+            guard !label.isEmpty, !place.isEmpty, !typed.show(in: label) else { return nil }
             return NamedPart(
-                label: element.label, role: element.mainRole?.rawValue, left: rounded(place.minX),
+                label: label, role: node.element.mainRole?.rawValue, left: rounded(place.minX),
                 top: rounded(place.minY), width: rounded(place.width), height: rounded(place.height)
             )
         }

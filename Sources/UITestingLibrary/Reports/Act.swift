@@ -20,6 +20,15 @@ package struct Act: Codable, Sendable, Equatable {
             role: element.mainRole?.rawValue)
     }
 
+    /// The act with its label left out if that shows any of the `typed` words. A key is named by
+    /// what it is, never by what was typed.
+    @MainActor package func hiding(_ typed: TypedWords) -> Act {
+        guard let label, action != Self.press, typed.show(in: label) else { return self }
+        return Act(action: action, label: nil, role: role)
+    }
+
+    private static let press = "press"
+
     /// An act on no one element, such as a scroll. `label` is never typed text.
     init(_ action: String, label: String? = nil) {
         self.init(action: action, label: label, role: nil)
@@ -33,30 +42,18 @@ package struct Act: Codable, Sendable, Equatable {
             name = modifiers.isDisjoint(with: [.command, .control]) ? nil : "\(character)"
         }
         let held = Modifier.allCases.filter(modifiers.contains).map { "\($0)" }
-        self.init("press", label: name.map { (held + [$0]).joined(separator: "-") })
+        self.init(Self.press, label: name.map { (held + [$0]).joined(separator: "-") })
     }
 }
 
-/// What users did in this process, in order, while a capture run is in progress.
-@MainActor
-package enum ActLog {
-    private static var acts: [Act] = []
-    /// How many acts were done before the app last opened.
-    private static var opened = 0
+/// What a test did on one screen, kept in a capture run only. A new screen starts it again, as
+/// opening the app does.
+package struct Story {
+    /// The acts since the last picture, in order.
+    package var acts: [Act] = []
+    /// The last picture of the screen, if any.
+    package var picture: String?
 
-    /// Keeps `act` in a capture run, and does nothing in any other.
-    static func note(_ act: Act) {
-        guard CaptureRun.current != nil else { return }
-        acts.append(act)
-    }
-
-    /// Marks that the app opened, as a render does.
-    static func opens() { opened = acts.count }
-
-    /// Takes the acts since the last picture, or with `sinceOpening` since the app last opened,
-    /// and starts again from here.
-    package static func takes(sinceOpening: Bool) -> [Act] {
-        defer { (acts, opened) = ([], 0) }
-        return sinceOpening ? Array(acts.dropFirst(opened)) : acts
-    }
+    /// A story that begins at `picture`, or as the screen opens.
+    package init(picture: String? = nil) { self.picture = picture }
 }

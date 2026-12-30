@@ -32,6 +32,10 @@ public final class HostWindow {
         }
         if let appearance = look.appearance {
             host.traitOverrides.userInterfaceStyle = UIUserInterfaceStyle(appearance)
+            // A sheet or an alert takes its look from the window, not from the page under it.
+            if CaptureRun.current != nil {
+                window.overrideUserInterfaceStyle = UIUserInterfaceStyle(appearance)
+            }
         }
         window.rootViewController = host
         // Key within the scene only; the scene's Mac window stays off every display.
