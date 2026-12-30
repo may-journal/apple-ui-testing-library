@@ -16,6 +16,23 @@ extension UITestingLibraryTests {
             try screen.close()
         }
 
+        @Test func test0012_4() async throws {
+            weak var page: UIViewController?
+            do {
+                let toolbar = try Screen.render { BarFormScreen() }
+                try await User(toolbar).sees(.button("Refresh"))
+                page = try scene().keyWindow?.rootViewController
+                try #require(page != nil)
+                try toolbar.close()
+            }
+
+            let screen = try Screen.render { DragByScreen() }
+            // The bar's hover area outlives the page, so the page has to be gone first.
+            try await waits("The closed page stays") { page == nil }
+            try await dragsInNarrowerWindow(User(screen))
+            try screen.close()
+        }
+
         /// Drags the card in a window 200 points narrower, then gives the window its size back.
         private func dragsInNarrowerWindow(_ user: User) async throws {
             let scene = try scene()

@@ -82,17 +82,18 @@ struct MacWindow {
         unsafeBitCast(method, to: SetFrame.self)(window, selector, moved, false)
     }
 
-    /// The tracking area the scene's input view hears the pointer through.
+    /// The tracking area the scene's input view hears the pointer through, which that view owns.
+    /// A toolbar's hover area can stay on another view after its own owner is gone.
     var trackingArea: NSObject? {
         func views(_ view: NSObject) -> [NSObject] {
             [view] + ((view.value(forKey: "subviews") as? [NSObject]) ?? []).flatMap(views)
         }
-        return views(content).lazy.compactMap {
-            ($0.value(forKey: "trackingAreas") as? [NSObject])?.first
-        }.first { area in
-            // The input view's area follows the pointer; others draw tool tips.
-            (area.value(forKey: "options") as? UInt).map { $0 & 0x2 != 0 } ?? false
-        }
+        return views(content).lazy.compactMap { view in
+            (view.value(forKey: "trackingAreas") as? [NSObject])?.first { area in
+                let followsPointer = (area.value(forKey: "options") as? UInt ?? 0) & 0x2 != 0
+                return followsPointer && area.value(forKey: "owner") as? NSObject === view
+            }
+        }.first
     }
 
     /// The middle of `frame` as a point in the Mac window, which draws the scene scaled

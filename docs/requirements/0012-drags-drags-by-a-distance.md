@@ -24,3 +24,7 @@ drags by a distance
    1. GIVEN Developer has a view that reports its drag distance
       1. WHEN I drag it after the window takes another size
          1. THEN it reports that offset
+4. Drags after a toolbar has gone
+   1. GIVEN Developer has closed a page with a toolbar button
+      1. WHEN I drag a card in a window of another size
+         1. THEN it reports the drag
