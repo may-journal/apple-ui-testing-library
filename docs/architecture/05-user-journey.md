@@ -1,3 +1,5 @@
+| 20  | Name a moment: `shutter.moment("open")` waits until the screen is still, then asks the capture script for a picture. A normal run passes it by. | Action | Marketing shows only what a test proved. |
+| 21  | Picture and its file: The picture, what the test did since the last one, and where each named part sits. | Screen | Nobody measures pixels or logs taps. |
 # User Journey
 
 ## Legend
@@ -46,6 +48,8 @@ flowchart TB
     sees(10 Sees the result<br/>Req 0004, 0006, 0010):::action
     close(11 Close the screen<br/>Req 0001):::action
     passes[12 Passes<br/>Req 0005]:::screen
+    moment(20 Name a moment<br/>Req 0015):::action
+    picture[21 Picture and its file<br/>Req 0015]:::screen
     launch(13 Launch the app on a simulator<br/>Req 0008):::action
     tap(14 Find, scroll and tap in the app<br/>Req 0005, 0006, 0008):::action
     siri(15 Ask Siri<br/>Req 0007):::action
@@ -63,6 +67,9 @@ flowchart TB
     settle --> sees
     sees --> find
     sees --> close
+    sees -->|capture run| moment
+    moment --> picture
+    picture --> find
     close --> canary
     canary -->|nothing| empty
     canary -->|elements| passes
@@ -108,3 +115,5 @@ Numbers match the callout table. See [03-components.md](03-components.md) and [0
 | 17  | Share through the sheet: Picks the local destination in the real share sheet, or cancels. | Action | No message reaches a contact. |
 | 18  | Delivery matches?: Checks the received message and the image's visible text with Vision. | System | Only received bytes prove what was shared. |
 | 19  | Fails with line and evidence: Names the test's line, with the screen, the transcript, or the received items. | Screen | The fix starts from what the system showed. |
+| 20  | Name a moment: `shutter.moment("open")` waits until the screen is still, then asks the capture script for a picture. A normal run passes it by. | Action | Marketing shows only what a test proved. |
+| 21  | Picture and its file: The picture, what the test did since the last one, and where each named part sits. | Screen | Nobody measures pixels or logs taps. |

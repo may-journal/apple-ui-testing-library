@@ -10,7 +10,7 @@ struct RequiredItemScreen: View {
         VStack {
             TextField(Words.item, text: $item).focused($editing)
             Button(Words.save) { saved = true }.disabled(item.isEmpty)
-            Text(saved ? Words.saved : "Not saved")
+            Text(saved ? Words.saved : Words.notSaved)
         }
         .onAppear { DispatchQueue.main.async { editing = true } }
     }

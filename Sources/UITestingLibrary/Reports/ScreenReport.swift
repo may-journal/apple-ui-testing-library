@@ -22,7 +22,7 @@ public struct ScreenReport: Sendable, Equatable, CustomStringConvertible {
 extension ScreenReport {
     /// The report of one read of the tree.
     @MainActor
-    init(_ tree: AccessibilityTree) {
+    package init(_ tree: AccessibilityTree) {
         self.init(
             onScreen: tree.elements.filter(\.isOnScreen),
             offScreen: tree.elements.filter { !$0.isOnScreen })

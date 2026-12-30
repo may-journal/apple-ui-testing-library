@@ -44,4 +44,10 @@ public struct User {
         }
         return match.node
     }
+
+    /// Notes `act` for a capture run, then waits for the screen to settle.
+    func finishes(_ act: Act) async {
+        ActLog.note(act)
+        _ = await wait.settle(screen)
+    }
 }

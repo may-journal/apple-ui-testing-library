@@ -47,7 +47,7 @@ public final class HostWindow {
         window.rootViewController = nil
     }
     #else
-    let window: NSWindow
+    let window: HeadlessWindow
 
     init<Content: View>(size: ScreenSize, look: Look, content: Content) throws {
         self.size = size
@@ -63,8 +63,12 @@ public final class HostWindow {
         // The window keeps the test's size; the hosting view never resizes it to fit.
         host.sizingOptions = []
         window.contentView = host
-        window.contentMinSize = size.points
-        window.contentMaxSize = size.points
+        if let asked = CaptureRun.current?.window {
+            window.frameSize = asked
+        } else {
+            window.contentMinSize = size.points
+            window.contentMaxSize = size.points
+        }
         window.setFrameOrigin(Backend.offScreenOrigin)
         // Ordered in, so it lays out and answers accessibility, but behind the app's other
         // windows, off every display, and never activating the app.
@@ -110,8 +114,12 @@ private final class HeadlessHostingView<Content: View>: NSHostingView<Content> {
 /// A window that keeps the test's content size, stays off every display, and counts as
 /// key. SwiftUI would fit it to its content, which would clip a toolbar's items into an
 /// overflow menu.
-private final class HeadlessWindow: NSWindow {
+final class HeadlessWindow: NSWindow {
     private var contentSize: CGSize?
+    /// The size of the whole window, bars included, when a capture run asks for one.
+    var frameSize: CGSize?
+    /// Where the window stands while a picture of it is taken, or nil to stay off every display.
+    var posedOrigin: CGPoint?
 
     override init(
         contentRect: NSRect, styleMask style: NSWindow.StyleMask,
@@ -137,8 +145,10 @@ private final class HeadlessWindow: NSWindow {
     override func setFrame(_ frameRect: NSRect, display flag: Bool) {
         guard let contentSize else { return super.setFrame(frameRect, display: flag) }
         var fixed = frameRect
-        fixed.size = self.frameRect(forContentRect: CGRect(origin: .zero, size: contentSize)).size
-        fixed.origin = Backend.offScreenOrigin
+        fixed.size =
+            frameSize
+            ?? self.frameRect(forContentRect: CGRect(origin: .zero, size: contentSize)).size
+        fixed.origin = posedOrigin ?? Backend.offScreenOrigin
         super.setFrame(fixed, display: flag)
     }
 }

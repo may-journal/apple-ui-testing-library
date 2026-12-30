@@ -55,6 +55,9 @@ public struct Element: Sendable, Equatable, CustomStringConvertible {
     /// Whether VoiceOver gives it this role.
     public func has(_ role: Role) -> Bool { roles.contains(role) }
 
+    /// The one role that names it best, or nil when it has none.
+    package var mainRole: Role? { Role.bestFirst.first(where: roles.contains) }
+
     /// Whether a tap does something here (ADR 0002).
     public var isActionable: Bool { !roles.isDisjoint(with: Role.actionable) }
 

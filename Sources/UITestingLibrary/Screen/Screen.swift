@@ -47,8 +47,8 @@ public final class Screen {
         self.window = window
     }
 
-    /// Draws `content` as the app's root at `size` and `look`, closing any screen still open.
-    /// Pass `size: .pad` for an iPad layout.
+    /// Draws `content` as the app's root at `size` and `look`, closing any screen still open. Pass
+    /// `size: .pad` for an iPad layout; a capture run draws at the size and look it asks for.
     public static func render<Content: View>(
         size: ScreenSize = .phone, look: Look = .system,
         file: StaticString = #filePath, line: UInt = #line,
@@ -56,9 +56,15 @@ public final class Screen {
     ) throws -> Screen {
         open?.window.close()
         open = nil
+        ActLog.opens()
+        let run = CaptureRun.current
         do {
             let screen = try Timing.measure(.render) {
-                Screen(window: try HostWindow(size: size, look: look, content: content()))
+                Screen(
+                    window:
+                        try HostWindow(
+                            size: run?.size(for: size) ?? size, look: run?.look(for: look) ?? look,
+                            content: content()))
             }
             open = screen
             return screen

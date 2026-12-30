@@ -16,7 +16,7 @@ public struct Wait: Sendable, Equatable {
 
     /// Polls `condition` until it holds or the deadline passes; whether it held.
     @MainActor
-    func until(_ condition: @MainActor () -> Bool) async -> Bool {
+    package func until(_ condition: @MainActor () -> Bool) async -> Bool {
         let end = ContinuousClock.now + deadline
         while ContinuousClock.now < end {
             if condition() { return true }
@@ -41,7 +41,7 @@ public struct Wait: Sendable, Equatable {
     /// (ADR 0003). The run loop goes idle twice: once after the act's own work, and once
     /// after the redraw that work queued.
     @MainActor
-    func settle(_ screen: Screen) async -> AccessibilityTree {
+    package func settle(_ screen: Screen) async -> AccessibilityTree {
         await Timing.measure(.settle) {
             _ = await until { !Backend.isMenuClosing }
             await Idle.next()

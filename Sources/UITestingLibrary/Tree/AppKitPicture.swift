@@ -1,0 +1,77 @@
+#if canImport(AppKit) && !targetEnvironment(macCatalyst)
+import AppKit
+
+/// What a picture of the window needs from AppKit: its size, its drawing, and a steady pose.
+extension Backend {
+    /// Nil, since a Mac app's window is not the size of the Mac's screen.
+    static let deviceSize: CGSize? = nil
+
+    /// The room an app has in a window of `size`, below its title bar.
+    static func contentSize(inWindow size: CGSize) -> CGSize {
+        NSWindow.contentRect(
+            forFrameRect: CGRect(origin: .zero, size: size), styleMask: .titled
+        ).size
+    }
+
+    /// The text a request for a picture holds: the number of the window to shoot.
+    package static func request(for window: HostWindow) -> String {
+        "\(window.window.windowNumber)"
+    }
+
+    /// Where `frame`, as an element read it, sits in the picture of the whole window, in shares
+    /// of its sides. AppKit counts up from the bottom, and a sheet has a window of its own.
+    package static func place(of frame: CGRect, in window: HostWindow) -> CGRect {
+        let whole = window.window.frame
+        let drawn = frontWindow(of: window.window).convertToScreen(frame)
+        return CGRect(
+            x: (drawn.minX - whole.minX) / whole.width, y: (whole.maxY - drawn.maxY) / whole.height,
+            width: drawn.width / whole.width, height: drawn.height / whole.height)
+    }
+
+    /// The color levels of the window, its bars and any sheet, as drawn now.
+    package static func drawing(of window: HostWindow) -> Data {
+        var drawing = Data()
+        var shown: NSWindow? = window.window
+        while let current = shown {
+            drawing += levels(of: current)
+            shown = current.attachedSheet
+        }
+        return drawing
+    }
+
+    private static func levels(of window: NSWindow) -> Data {
+        guard let view = window.contentView?.superview ?? window.contentView,
+            let bitmap = NSBitmapImageRep(
+                bitmapDataPlanes: nil, pixelsWide: Int(view.bounds.width),
+                pixelsHigh: Int(view.bounds.height), bitsPerSample: 8, samplesPerPixel: 4,
+                hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0,
+                bitsPerPixel: 0)
+        else { return Data() }
+        bitmap.size = view.bounds.size
+        view.cacheDisplay(in: view.bounds, to: bitmap)
+        return bitmap.bitmapData.map { Data(bytes: $0, count: bitmap.bytesPerPlane) } ?? Data()
+    }
+
+    /// Stands the window on the first display, behind every other, and hides its blinking cursor.
+    /// A script cannot shoot a window no display shows; the closure returned undoes both.
+    package static func pose(_ window: HostWindow) -> @MainActor () -> Void {
+        let shown = window.window
+        let editor = frontWindow(of: shown).firstResponder as? NSTextView
+        let cursor = editor?.insertionPointColor
+        editor?.insertionPointColor = .clear
+        let level = shown.level
+        shown.level = NSWindow.Level(rawValue: NSWindow.Level.normal.rawValue - 1)
+        if let display = NSScreen.screens.first?.frame {
+            shown.posedOrigin = CGPoint(x: display.minX, y: display.maxY - shown.frame.height)
+        }
+        shown.setFrame(shown.frame, display: true)
+        shown.orderBack(nil)
+        return {
+            editor?.insertionPointColor = cursor
+            shown.posedOrigin = nil
+            shown.level = level
+            shown.setFrame(shown.frame, display: false)
+        }
+    }
+}
+#endif

@@ -3,6 +3,9 @@ import CoreGraphics
 /// Drags by a distance, as a person's finger or mouse presses, moves and lets go. Each finds
 /// its element, sends its events in process, and waits for the screen to settle (ADR 0011).
 extension User {
+    /// What a drag is called, in a failure and in a capture run.
+    static let drag = "drag"
+
     /// Drags the element `query` finds by `offset` at a speed its drag gesture hears, on a Mac
     /// or an iOS Simulator. A slow drag rests before letting go, and a flick lets go moving fast:
     ///
@@ -15,12 +18,13 @@ extension User {
     ) async throws {
         try await Timing.measure(.drags) {
             let location = SourceLocation(file: file, line: line)
-            let node = try await drawn(query, "drag", location)
+            let node = try await drawn(query, Self.drag, location)
             try await drag(node, query, by: offset, speed, location)
+            await finishes(Act(Self.drag, node.element))
         }
     }
 
-    /// Drags the found element by `offset` at `speed`, then waits for the screen to settle.
+    /// Drags the found element by `offset` at `speed`.
     func drag(
         _ node: Node, _ query: Query, by offset: CGVector, _ speed: DragSpeed,
         _ location: SourceLocation
@@ -36,6 +40,5 @@ extension User {
                     + "no view that hears the pointer", location)
         case .moved: break
         }
-        _ = await wait.settle(screen)
     }
 }
