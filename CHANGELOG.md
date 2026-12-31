@@ -2,6 +2,13 @@
 
 ## Changes
 
+## [1.9.0](https://github.com/may-journal/apple-ui-testing-library/compare/v1.8.1...v1.9.0) (2026-12-31)
+
+
+### Features
+
+* **pictures:** save a picture of the app at a moment a test names ([#194](https://github.com/may-journal/apple-ui-testing-library/issues/194)) ([c19420d](https://github.com/may-journal/apple-ui-testing-library/commit/c19420df99322c45597b5d912593a3927498789b))
+
 ## [1.8.1](https://github.com/may-journal/apple-ui-testing-library/compare/v1.8.0...v1.8.1) (2026-12-30)
 
 
