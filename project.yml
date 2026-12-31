@@ -48,6 +48,8 @@ targetTemplates:
       - package: UITestingLibrary
       - package: UITestingLibrary
         product: UITestingLibrarySystem
+      - package: UITestingLibrary
+        product: UITestingLibraryPictures
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES

@@ -10,8 +10,8 @@
 /// ```
 extension User {
     /// Taps the one actionable element `query` finds, failing on a disabled control with its
-    /// state in the message. A tap that opens a menu, such as a SwiftUI `Menu`, leaves only its
-    /// items to read until one is tapped (0003.7):
+    /// state in the message. A tap that opens a menu, or a menu inside it (0017.4), leaves only
+    /// its items to read until one is tapped (0003.7):
     ///
     /// ```swift
     /// try await user.taps(.button("Add"))
@@ -29,7 +29,7 @@ extension User {
                         + "SystemSession; see its doc comment",
                     SourceLocation(file: file, line: line))
             }
-            _ = await wait.settle(screen)
+            await finishes(Act("tap", node.element))
         }
     }
 
@@ -62,7 +62,7 @@ extension User {
                     "Choosing \"\(action)\" on \(query) did nothing",
                     SourceLocation(file: file, line: line))
             }
-            _ = await wait.settle(screen)
+            await finishes(Act("choose", label: action))
         }
     }
 
@@ -73,7 +73,8 @@ extension User {
         file: StaticString = #filePath, line: UInt = #line
     ) async throws {
         try await Timing.measure(.types) {
-            try await editsField(SourceLocation(file: file, line: line)) {
+            notesTyped(text)
+            try await editsField(Act("type"), types: true, SourceLocation(file: file, line: line)) {
                 Backend.type(text, in: screen.window)
             }
         }
@@ -107,7 +108,7 @@ extension User {
                 }
                 try? await Task.sleep(for: Wait.pause)
             }
-            _ = await wait.settle(screen)
+            await finishes(Act("scroll \(direction)"))
         }
     }
 
@@ -132,18 +133,19 @@ extension User {
             guard changed else {
                 throw failure("Nothing on screen went back", SourceLocation(file: file, line: line))
             }
-            _ = await wait.settle(screen)
+            await finishes(Act("go back"))
         }
     }
 
-    /// Runs `edit` once a field is being edited, then waits for the screen to settle.
-    func editsField(_ location: SourceLocation, _ edit: @MainActor () -> Bool)
-        async throws
-    {
+    /// Runs `edit` once a field is being edited, then finishes `act`.
+    func editsField(
+        _ act: Act, types: Bool = false, _ location: SourceLocation,
+        _ edit: @MainActor () -> Bool
+    ) async throws {
         guard await wait.until(edit) else {
             throw failure("No field is being edited", location)
         }
-        _ = await wait.settle(screen)
+        await finishes(act, types: types)
     }
 
     /// The one actionable element `query` finds, waiting for it.

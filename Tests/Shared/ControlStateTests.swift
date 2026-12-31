@@ -25,7 +25,7 @@ extension UITestingLibraryTests {
             }
             #expect(failure?.message.contains(Words.disabled) == true)
             #expect(failure?.description.contains("\"Save\" (button disabled)") == true)
-            try await user.sees(.text("Not saved"))
+            try await user.sees(.text(Words.notSaved))
             try screen.close()
         }
 

@@ -55,6 +55,9 @@ public struct Element: Sendable, Equatable, CustomStringConvertible {
     /// Whether VoiceOver gives it this role.
     public func has(_ role: Role) -> Bool { roles.contains(role) }
 
+    /// The one role that names it best, or nil when it has none.
+    package var mainRole: Role? { Role.bestFirst.first(where: roles.contains) }
+
     /// Whether a tap does something here (ADR 0002).
     public var isActionable: Bool { !roles.isDisjoint(with: Role.actionable) }
 
@@ -68,14 +71,14 @@ public struct Element: Sendable, Equatable, CustomStringConvertible {
 /// One element as read, with the object that acts for it. An element drawn off screen is
 /// read only once something asks for it, since no look or act matches it.
 @MainActor
-final class Node {
+package final class Node {
     let object: AnyObject
     /// Whether its middle is inside the window, known before anything else is read.
-    let isOnScreen: Bool
+    package let isOnScreen: Bool
     private let read: () -> Element
 
     /// What the element says and offers, read now when it is on screen.
-    lazy var element = read()
+    package private(set) lazy var element = read()
 
     init(object: AnyObject, isOnScreen: Bool, read: @escaping () -> Element) {
         self.object = object

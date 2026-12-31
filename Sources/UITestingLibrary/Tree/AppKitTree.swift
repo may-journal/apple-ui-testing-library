@@ -7,6 +7,7 @@ import AppKit
 extension Backend {
     private static let roleKey = "accessibilityRole"
     private static let identifierKey = "accessibilityIdentifier"
+    private static let valueKey = "accessibilityValue"
 
     /// Every element VoiceOver would stop on in the front window, depth first, top to bottom:
     /// its toolbar, then its content. A sheet is its own window over the screen, and only the
@@ -89,7 +90,7 @@ extension Backend {
         text(of: object, roleKey) == NSAccessibility.Role.group.rawValue
             && text(of: object, "accessibilityLabel") == nil
             && text(of: object, "accessibilityTitle") == nil
-            && attribute(of: object, "accessibilityValue") == nil
+            && attribute(of: object, valueKey) == nil
             && text(of: object, identifierKey) == nil
             && (object.accessibilityCustomActions?() ?? []).isEmpty
     }
@@ -117,7 +118,7 @@ extension Backend {
     {
         let roles = roles(of: object)
         var label = text(of: object, "accessibilityLabel") ?? text(of: object, "accessibilityTitle")
-        var value = attribute(of: object, "accessibilityValue").map { "\($0)" }
+        var value = attribute(of: object, valueKey).map { "\($0)" }
         // Static text carries its words as its value; VoiceOver says them as the label, as
         // UIKit's text does.
         if label == nil, !roles.isDisjoint(with: [.text, .heading]) {
@@ -154,8 +155,14 @@ extension Backend {
         .staticText: [.text], .image: [.image],
         NSAccessibility.Role(rawValue: "AXHeading"): [.heading, .text], .textField: [.textField],
         .textArea: [.textField],
-        .checkBox: [.toggle], .slider: [.adjustable], .incrementor: [.adjustable],
+        .radioButton: [.button], .checkBox: [.toggle], .slider: [.adjustable],
+        .incrementor: [.adjustable],
     ]
+
+    /// Whether a part of a picker is the one picked, which a segmented one says by value alone.
+    static func isPicked(_ part: AnyObject) -> Bool {
+        attribute(of: part, valueKey) as? Int == 1
+    }
 
     private static func roles(of object: AnyObject) -> Set<Role> {
         let role = text(of: object, roleKey).map(NSAccessibility.Role.init(rawValue:))
@@ -163,6 +170,7 @@ extension Backend {
         let subrole = text(of: object, "accessibilitySubrole")
         if subrole == NSAccessibility.Subrole.searchField.rawValue { roles = [.searchField] }
         if object.isAccessibilitySelected?() == true { roles.insert(.selected) }
+        if role == .radioButton, isPicked(object) { roles.insert(.selected) }
         return roles
     }
 }

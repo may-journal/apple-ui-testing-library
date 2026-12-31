@@ -32,6 +32,10 @@ public final class HostWindow {
         }
         if let appearance = look.appearance {
             host.traitOverrides.userInterfaceStyle = UIUserInterfaceStyle(appearance)
+            // A sheet or an alert takes its look from the window, not from the page under it.
+            if CaptureRun.current != nil {
+                window.overrideUserInterfaceStyle = UIUserInterfaceStyle(appearance)
+            }
         }
         window.rootViewController = host
         // Key within the scene only; the scene's Mac window stays off every display.
@@ -47,13 +51,17 @@ public final class HostWindow {
         window.rootViewController = nil
     }
     #else
-    let window: NSWindow
+    let window: HeadlessWindow
+    /// The app's own window whose keys a sheet would take for good.
+    private weak var keyHolder = Backend.keyHolder
 
     init<Content: View>(size: ScreenSize, look: Look, content: Content) throws {
         self.size = size
         window = HeadlessWindow(
             contentRect: CGRect(origin: Backend.offScreenOrigin, size: size.points),
-            styleMask: [.titled], backing: .buffered, defer: false)
+            styleMask: Backend.windowStyle, backing: .buffered, defer: false)
+        // A page that names itself changes this, as it does in a window of the app's own.
+        if CaptureRun.current != nil { window.title = Backend.appName }
         let host = HeadlessHostingView(
             rootView: content.transaction { $0.disablesAnimations = true }
                 .transformEnvironment(\.dynamicTypeSize) { $0 = look.textSize ?? $0 })
@@ -63,8 +71,15 @@ public final class HostWindow {
         // The window keeps the test's size; the hosting view never resizes it to fit.
         host.sizingOptions = []
         window.contentView = host
-        window.contentMinSize = size.points
-        window.contentMaxSize = size.points
+        // A window that kept its own size is not the one a capture run asked for.
+        if let asked = CaptureRun.current?.window,
+            Backend.contentSize(inWindow: asked) == size.points
+        {
+            window.frameSize = asked
+        } else {
+            window.contentMinSize = size.points
+            window.contentMaxSize = size.points
+        }
         window.setFrameOrigin(Backend.offScreenOrigin)
         // Ordered in, so it lays out and answers accessibility, but behind the app's other
         // windows, off every display, and never activating the app.
@@ -79,6 +94,7 @@ public final class HostWindow {
         if let sheet = window.attachedSheet { window.endSheet(sheet) }
         window.contentView = nil
         window.orderOut(nil)
+        if Backend.keyHolder !== keyHolder { Backend.keyHolder = keyHolder }
     }
     #endif
 }
@@ -110,8 +126,12 @@ private final class HeadlessHostingView<Content: View>: NSHostingView<Content> {
 /// A window that keeps the test's content size, stays off every display, and counts as
 /// key. SwiftUI would fit it to its content, which would clip a toolbar's items into an
 /// overflow menu.
-private final class HeadlessWindow: NSWindow {
+final class HeadlessWindow: NSWindow {
     private var contentSize: CGSize?
+    /// The size of the whole window, bars included, when a capture run asks for one.
+    var frameSize: CGSize?
+    /// Where the window stands while a picture of it is taken, or nil to stay off every display.
+    var posedOrigin: CGPoint?
 
     override init(
         contentRect: NSRect, styleMask style: NSWindow.StyleMask,
@@ -127,6 +147,18 @@ private final class HeadlessWindow: NSWindow {
     override var isKeyWindow: Bool { true }
     override var isMainWindow: Bool { true }
 
+    /// AppKit asks this as a menu closes, taking this for the window that had the keys. The app's
+    /// own window keeps them, since no window gets them back once this one closes.
+    override func makeKey() {}
+
+    /// Whether the window draws as the front one of the app in front, as it does for a picture.
+    var looksInFront = false
+
+    /// AppKit asks this for the close, minimize and zoom buttons, which keep their colors under a
+    /// sheet.
+    @objc(_hasActiveAppearanceForStandardWindowButton:)
+    private func hasActiveButton(_ button: UInt) -> Bool { looksInFront }
+
     /// AppKit pulls a window back onto a display; this one stays where it was placed.
     override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect {
         frameRect
@@ -137,8 +169,10 @@ private final class HeadlessWindow: NSWindow {
     override func setFrame(_ frameRect: NSRect, display flag: Bool) {
         guard let contentSize else { return super.setFrame(frameRect, display: flag) }
         var fixed = frameRect
-        fixed.size = self.frameRect(forContentRect: CGRect(origin: .zero, size: contentSize)).size
-        fixed.origin = Backend.offScreenOrigin
+        fixed.size =
+            frameSize
+            ?? self.frameRect(forContentRect: CGRect(origin: .zero, size: contentSize)).size
+        fixed.origin = posedOrigin ?? Backend.offScreenOrigin
         super.setFrame(fixed, display: flag)
     }
 }

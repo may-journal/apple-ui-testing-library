@@ -31,7 +31,7 @@ extension User {
                     "No field is being edited, and no shortcut answers \(key)",
                     SourceLocation(file: file, line: line))
             }
-            _ = await wait.settle(screen)
+            await finishes(Act(key, with: modifiers), types: key.changesText)
         }
     }
 
@@ -42,7 +42,7 @@ extension User {
         file: StaticString = #filePath, line: UInt = #line
     ) async throws {
         try await Timing.measure(.tabs) {
-            try await editsField(SourceLocation(file: file, line: line)) {
+            try await editsField(Act("tab"), SourceLocation(file: file, line: line)) {
                 Backend.press(
                     .tab, with: backward ? [.shift] : [],
                     nodes: AccessibilityTree.current(screen).nodes, in: screen.window)
@@ -58,8 +58,10 @@ extension User {
     ) async throws {
         try await Timing.measure(.clears) {
             let location = SourceLocation(file: file, line: line)
-            try await startsEditing(query, "clear", location)
-            try await editsField(location) { Backend.clearField(in: screen.window) }
+            let field = try await startsEditing(query, "clear", location)
+            try await editsField(Act("clear", field), location) {
+                Backend.clearField(in: screen.window)
+            }
         }
     }
 
@@ -70,8 +72,10 @@ extension User {
     ) async throws {
         try await Timing.measure(.selectsAll) {
             let location = SourceLocation(file: file, line: line)
-            try await startsEditing(query, "select all in", location)
-            try await editsField(location) { Backend.edit(.selectAll, in: screen.window) }
+            let field = try await startsEditing(query, "select all in", location)
+            try await editsField(Act("select all", field), location) {
+                Backend.edit(.selectAll, in: screen.window)
+            }
         }
     }
 
@@ -81,7 +85,7 @@ extension User {
         file: StaticString = #filePath, line: UInt = #line
     ) async throws {
         try await Timing.measure(.copies) {
-            try await editsField(SourceLocation(file: file, line: line)) {
+            try await editsField(Act("copy"), SourceLocation(file: file, line: line)) {
                 Backend.edit(.copy, in: screen.window)
             }
         }
@@ -92,7 +96,7 @@ extension User {
         file: StaticString = #filePath, line: UInt = #line
     ) async throws {
         try await Timing.measure(.cuts) {
-            try await editsField(SourceLocation(file: file, line: line)) {
+            try await editsField(Act("cut"), types: true, SourceLocation(file: file, line: line)) {
                 Backend.edit(.cut, in: screen.window)
             }
         }
@@ -105,17 +109,21 @@ extension User {
         file: StaticString = #filePath, line: UInt = #line
     ) async throws {
         try await Timing.measure(.pastes) {
-            if let text { Backend.putOnClipboard(text) }
-            try await editsField(SourceLocation(file: file, line: line)) {
+            if let text {
+                notesTyped(text)
+                Backend.putOnClipboard(text)
+            }
+            try await editsField(Act("paste"), types: true, SourceLocation(file: file, line: line))
+            {
                 Backend.edit(.paste, in: screen.window)
             }
         }
     }
 
-    /// Finds the field `query` names and makes it the one being edited, as a tap does,
-    /// failing with `verb` in the message.
+    /// Finds the field `query` names and makes it the one being edited, as a tap does. It
+    /// returns that field, or fails with `verb` in the message.
     private func startsEditing(_ query: Query, _ verb: String, _ location: SourceLocation)
-        async throws
+        async throws -> Element
     {
         guard let node = await find(query) else {
             throw failure("Expected to \(verb) \(query), and \(found(query))", location)
@@ -126,5 +134,6 @@ extension User {
         guard await wait.until({ Backend.edit(node, in: screen.window) }) else {
             throw failure("Cannot \(verb) \(query): it takes no text", location)
         }
+        return node.element
     }
 }

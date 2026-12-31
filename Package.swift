@@ -1,11 +1,12 @@
 // swift-tools-version: 6.2
 // UITestingLibrary is the core product;
-// the two opt-in products below add system UI tests and a share destination.
+// the opt-in products below add system UI tests, a share destination and pictures.
 import PackageDescription
 
 let core = "UITestingLibrary"
 let system = "UITestingLibrarySystem"
 let shareDestination = "UITestingLibraryShareDestination"
+let pictures = "UITestingLibraryPictures"
 
 let package = Package(
     name: "UITestingLibrary",
@@ -18,12 +19,15 @@ let package = Package(
         .library(name: system, targets: [system]),
         // Adds a local activity to test builds, which exports delivered images
         // and messages.
-        .library(name: shareDestination, targets: [shareDestination])
+        .library(name: shareDestination, targets: [shareDestination]),
+        // Asks a capture script for a picture at a moment a hosted test names.
+        .library(name: pictures, targets: [pictures])
     ],
     targets: [
         .target(name: core),
         .target(name: system, dependencies: [.target(name: core)]),
-        .target(name: shareDestination)
+        .target(name: shareDestination),
+        .target(name: pictures, dependencies: [.target(name: core)])
     ],
     swiftLanguageModes: [.v6]
 )

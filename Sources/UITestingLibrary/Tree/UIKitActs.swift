@@ -38,8 +38,13 @@ extension Backend {
         while let current = view, !(current is UIControl) { view = current.superview }
         guard let control = view as? UIControl, control.isEnabled, !control.allTargets.isEmpty
         else { return false }
+        // UIKit makes a button's tap its primary action too, so that is sent only if it was not.
+        var ranPrimary = false
+        let primary = UIAction { _ in ranPrimary = true }
+        control.addAction(primary, for: .primaryActionTriggered)
         control.sendActions(for: .touchUpInside)
-        control.sendActions(for: .primaryActionTriggered)
+        control.removeAction(primary, for: .primaryActionTriggered)
+        if !ranPrimary { control.sendActions(for: .primaryActionTriggered) }
         return true
     }
 
@@ -95,7 +100,7 @@ extension Backend {
     }
 
     /// The scroll views holding the element, nearest first.
-    private static func pages(holding object: NSObject?) -> [UIScrollView] {
+    static func pages(holding object: NSObject?) -> [UIScrollView] {
         var container = object
         while let next = container, !(next is UIView) { container = next.accessibilityParent }
         var view = container as? UIView
@@ -107,19 +112,24 @@ extension Backend {
         return pages
     }
 
-    /// Goes back as VoiceOver's scrub does: the front element answers it, or a view holding
-    /// it; whether one did.
+    /// Goes back as VoiceOver's scrub does: an element answers it, or a view holding it; whether
+    /// one did. The front element is asked first, and may be a bar's button outside the page.
     static func goBack(from nodes: [Node], in window: HostWindow) -> Bool {
         if goBackOutOfMenu() { return true }
-        guard let front = nodes.last(where: \.element.isOnScreen)?.object as? NSObject else {
-            return false
+        var asked: Set<ObjectIdentifier> = []
+        for node in nodes.reversed() where node.isOnScreen {
+            var next = node.object as? NSObject
+            while let current = next, asked.insert(ObjectIdentifier(current)).inserted {
+                if current.accessibilityPerformEscape() { return true }
+                next = (current as? UIView)?.superview ?? current.accessibilityParent
+            }
         }
-        var next: NSObject? = front
-        while let current = next {
-            if current.accessibilityPerformEscape() { return true }
-            next = (current as? UIView)?.superview ?? current.accessibilityParent
+        // No view of an iPhone Duo folded shut answers for a stack, whose Back still goes back.
+        let back = nodes.last { node in
+            let traits = (node.object as? NSObject)?.accessibilityTraits
+            return node.isOnScreen && traits?.contains(backButton) == true
         }
-        return false
+        return back.map { activate($0, in: window) } ?? false
     }
 }
 #endif

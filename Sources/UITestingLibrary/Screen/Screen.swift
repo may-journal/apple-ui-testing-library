@@ -40,25 +40,35 @@ public final class Screen {
     public let window: HostWindow
     /// Whether any read of this screen found an element.
     public internal(set) var canary = Canary.readNothing
+    /// What the test did here, which a capture run keeps.
+    package var story = Story()
     /// The screen open now, if any.
     public private(set) static var open: Screen?
+    /// Whether the open screen outlived its test, which failed before it could close it: no user or
+    /// test holds it any more.
+    static var isAbandoned: Bool { isKnownUniquelyReferenced(&open) }
 
     private init(window: HostWindow) {
         self.window = window
     }
 
-    /// Draws `content` as the app's root at `size` and `look`, closing any screen still open.
-    /// Pass `size: .pad` for an iPad layout.
+    /// Draws `content` as the app's root at `size`, such as `.pad`, and `look`, closing any screen
+    /// still open. A capture run picks both, but `keepsSize` leaves a Mac's Settings window alone.
     public static func render<Content: View>(
-        size: ScreenSize = .phone, look: Look = .system,
+        size: ScreenSize = .phone, look: Look = .system, keepsSize: Bool = false,
         file: StaticString = #filePath, line: UInt = #line,
         @ViewBuilder content: () -> Content
     ) throws -> Screen {
         open?.window.close()
         open = nil
+        let run = CaptureRun.current
         do {
             let screen = try Timing.measure(.render) {
-                Screen(window: try HostWindow(size: size, look: look, content: content()))
+                Screen(
+                    window:
+                        try HostWindow(
+                            size: run?.size(for: size, keepsSize: keepsSize) ?? size,
+                            look: run?.look(for: look) ?? look, content: content()))
             }
             open = screen
             return screen

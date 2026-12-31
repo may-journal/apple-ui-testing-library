@@ -11,6 +11,12 @@ public enum Role: String, Sendable, Hashable, CaseIterable {
     case toggle
     case selected
 
+    /// The roles from the one that says most to the one that says least. Being selected is a
+    /// state, so it is left out.
+    static let bestFirst: [Role] = [
+        .toggle, .link, .button, .searchField, .textField, .adjustable, .heading, .image, .text,
+    ]
+
     /// The roles a tap lands on.
     static let actionable: Set<Role> = [
         .button, .link, .toggle, .adjustable, .textField, .searchField,

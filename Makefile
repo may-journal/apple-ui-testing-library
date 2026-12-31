@@ -16,16 +16,19 @@ MAC_DESTINATION = platform=macOS
 # The device requirements-simulator creates, on the newest iOS runtime installed.
 SIMULATOR_TYPE ?= iPhone 17
 # The tests that need a finger, which only a Simulator makes in process: a drag, a double tap
-# and a menu control's tap.
+# and a menu control's tap. The pictures and bars run there too, as a capture run does.
 SIMULATOR_SUITE = UITestingLibraryTests/UITestingLibraryTests
 SIMULATOR_TESTS = $(SIMULATOR_SUITE)/Touching $(SIMULATOR_SUITE)/Gesturing/test0011_1() \
-	$(SIMULATOR_SUITE)/Acting/test0003_7()
+	$(SIMULATOR_SUITE)/Acting/test0003_7() $(SIMULATOR_SUITE)/Picturing \
+	$(SIMULATOR_SUITE)/BusyPicturing $(SIMULATOR_SUITE)/PhonePicturing \
+	$(SIMULATOR_SUITE)/BarTapping $(SIMULATOR_SUITE)/FullBar
 XCODEBUILD = xcodebuild -project $(PROJECT) -derivedDataPath $(DERIVED_DATA)
 # YES only under requirements-coverage, whose script reads PROFILE_DATA after each run.
 CODE_COVERAGE ?= NO
 PROFILE_DATA = $(DERIVED_DATA)/Build/ProfileData
 COVERAGE_DIR = .build/coverage
-LIBRARY_SOURCES = Sources/UITestingLibrary
+# The targets the hosted bundles run; the other two need a system test.
+LIBRARY_SOURCES = Sources/UITestingLibrary Sources/UITestingLibraryPictures
 IOS_TEST_BINARY = $(DERIVED_DATA)/Build/Products/Debug-iphoneos/TestHost.app/PlugIns/UITestingLibraryTests.xctest/UITestingLibraryTests
 MAC_TEST_BINARY = $(DERIVED_DATA)/Build/Products/Debug/TestHostMac.app/Contents/PlugIns/UITestingLibraryTestsMac.xctest/Contents/MacOS/UITestingLibraryTestsMac
 

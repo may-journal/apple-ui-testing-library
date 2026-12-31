@@ -5,7 +5,7 @@ struct AppearanceScreen: View {
     @Environment(\.colorScheme) private var appearance
 
     var body: some View {
-        Text(appearance == .dark ? "Dark appearance" : "Light appearance")
+        Text(appearance == .dark ? Words.darkAppearance : Words.lightAppearance)
     }
 }
 

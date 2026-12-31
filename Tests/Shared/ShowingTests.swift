@@ -64,10 +64,10 @@ extension UITestingLibraryTests {
 
         @Test func test0001_10() async throws {
             let dark = try Screen.render(look: Look(appearance: .dark)) { AppearanceScreen() }
-            try await User(dark).sees(.text("Dark appearance"))
+            try await User(dark).sees(.text(Words.darkAppearance))
             try dark.close()
             let light = try Screen.render(look: Look(appearance: .light)) { AppearanceScreen() }
-            try await User(light).sees(.text("Light appearance"))
+            try await User(light).sees(.text(Words.lightAppearance))
             try light.close()
         }
     }

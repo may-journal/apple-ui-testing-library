@@ -30,7 +30,7 @@ extension User {
                     "Double-tapping \(query) needs a pointer or a finger, which only a Mac or "
                         + "an iOS Simulator sends in process; run the iOS app on either", location)
             }
-            _ = await wait.settle(screen)
+            await finishes(Act("double tap", node.element))
         }
     }
 
@@ -47,7 +47,7 @@ extension User {
             guard await wait.until({ Backend.longPress(node, in: screen.window) }) else {
                 throw failure("Holding \(query) opened no menu", location)
             }
-            _ = await wait.settle(screen)
+            await finishes(Act("hold", node.element))
         }
     }
 
@@ -62,7 +62,7 @@ extension User {
             let location = SourceLocation(file: file, line: line)
             let node = try await drawn(query, "swipe", location)
             if Backend.swipe(direction, node, in: screen.window) {
-                _ = await wait.settle(screen)
+                await finishes(Act("swipe \(direction)", node.element))
                 return
             }
             guard !Backend.refusesSwipe(node, in: screen.window) else {
@@ -73,6 +73,7 @@ extension User {
             }
             let offset = CGVector(dx: direction == .left ? -100 : 100, dy: 0)
             try await drag(node, query, by: offset, .flick, location)
+            await finishes(Act("swipe \(direction)", node.element))
         }
     }
 
@@ -89,7 +90,7 @@ extension User {
     ) async throws {
         try await Timing.measure(.drags) {
             let location = SourceLocation(file: file, line: line)
-            let node = try await drawn(query, "drag", location)
+            let node = try await drawn(query, Self.drag, location)
             let onto = try await drawn(target, "drop onto", location)
             // A view may add its drag and drop interactions a moment after it first draws.
             _ = await wait.until { Backend.offersDrag(from: node, onto: onto, in: screen.window) }
@@ -98,7 +99,7 @@ extension User {
             case .refused: throw failure("\(target) takes nothing dragged from \(query)", location)
             case .dropped: break
             }
-            _ = await wait.settle(screen)
+            await finishes(Act(Self.drag, node.element))
         }
     }
 
@@ -125,7 +126,7 @@ extension User {
                 throw failure(
                     "Adjusting \(query) \(direction) left its value \(before ?? "empty")", location)
             }
-            _ = await wait.settle(screen)
+            await finishes(Act("adjust \(direction)", node.element))
         }
     }
 
@@ -145,7 +146,7 @@ extension User {
                     "Pinching \(query) needs a trackpad's events, which only a Mac sends in "
                         + "process; run the iOS app on a Mac", location)
             }
-            _ = await wait.settle(screen)
+            await finishes(Act("pinch \(direction)", node.element))
         }
     }
 
@@ -163,7 +164,7 @@ extension User {
                     "Hovering over \(query) needs a pointer, which only a Mac sends in process; "
                         + "run the iOS app on a Mac", location)
             }
-            _ = await wait.settle(screen)
+            await finishes(Act("hover", node.element))
         }
     }
 
@@ -179,7 +180,7 @@ extension User {
             guard Backend.unhover(node, in: screen.window) else {
                 throw failure("Cannot unhover \(query): the pointer is not over it", location)
             }
-            _ = await wait.settle(screen)
+            await finishes(Act("unhover", node.element))
         }
     }
 

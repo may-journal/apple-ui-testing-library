@@ -44,7 +44,7 @@ extension UITestingLibraryTests {
             let screen = try Screen.render { StackScreen() }
             let user = User(screen)
             try await user.taps(.button(Words.details))
-            try await user.sees(.text("Detail page"))
+            try await user.sees(.text(Words.detailPage))
             try await user.goesBack()
             try await user.sees(.text("Front page"))
             try screen.close()
@@ -81,11 +81,11 @@ extension UITestingLibraryTests {
             #expect(await barUser.reads().map(\.spoken) == [Words.importing, Words.scan])
             try await barUser.taps(.button(Words.importing))
             try await barUser.sees(.text(Words.imported))
-            try await barUser.taps(.button("More"))
+            try await barUser.taps(.button(Words.more))
             try await barUser.sees(.button(Words.export))
             #expect(await barUser.reads().map(\.spoken) == [Words.export, "Print"])
             try await barUser.taps(.button(Words.export))
-            try await barUser.sees(.text("Exported"))
+            try await barUser.sees(.text(Words.exported))
             try bar.close()
 
             let redrawn = try Screen.render { RedrawnMenuScreen() }
