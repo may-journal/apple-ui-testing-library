@@ -6,7 +6,7 @@ Product framing for apple-ui-testing-library: Testing Library's guiding principl
 
 A Swift package, module `UITestingLibrary`, that a test target imports. It draws the app's real root view in a window of the app hosting the tests. Tests then find what is on screen by what VoiceOver says, and act through VoiceOver's own entry points.
 
-The research behind it is [may-journal/hub#54](https://github.com/may-journal/hub/issues/54). It generalizes an existing in-process requirements harness.
+It generalizes an existing in-process requirements harness.
 
 ## Who it's for
 
