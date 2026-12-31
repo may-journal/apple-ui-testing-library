@@ -9,6 +9,6 @@
     "testCommand": "make requirements-ios requirements-mac"
   },
   "checkVersions": {
-    "*": "v1"
+    "*": "v2"
   }
 }
