@@ -32,8 +32,9 @@ package struct CaptureRun {
     }
 
     /// The size a root is drawn at: the window asked for, else the device's own screen. A Mac
-    /// with no window asked for keeps the test's size.
-    func size(for size: ScreenSize) -> ScreenSize {
+    /// with no window asked for keeps the test's size, and so does a small window of its own.
+    func size(for size: ScreenSize, keepsSize: Bool) -> ScreenSize {
+        if keepsSize, Backend.deviceSize == nil { return size }
         guard let points = window.map(Backend.contentSize(inWindow:)) ?? Backend.deviceSize else {
             return size
         }

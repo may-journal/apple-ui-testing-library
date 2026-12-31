@@ -71,7 +71,10 @@ public final class HostWindow {
         // The window keeps the test's size; the hosting view never resizes it to fit.
         host.sizingOptions = []
         window.contentView = host
-        if let asked = CaptureRun.current?.window {
+        // A window that kept its own size is not the one a capture run asked for.
+        if let asked = CaptureRun.current?.window,
+            Backend.contentSize(inWindow: asked) == size.points
+        {
             window.frameSize = asked
         } else {
             window.contentMinSize = size.points

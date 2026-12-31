@@ -19,6 +19,7 @@ final class CaptureScript {
     private static let given = ProcessInfo.processInfo.environment[shutter]
     /// The variables as they were, which a real capture run set for every test.
     private let before = ProcessInfo.processInfo.environment
+    /// Where the pictures go. The library makes it, as no script can inside a Mac app's container.
     let folder: URL
     /// The name and the words of each request, in order.
     private(set) var requests: [String: String] = [:]
@@ -30,7 +31,6 @@ final class CaptureScript {
         folder =
             Self.given.map { URL(filePath: $0, directoryHint: .isDirectory) }
             ?? .temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         setenv(Self.shutter, folder.path(percentEncoded: false), 1)
         if let look { setenv(Self.look, look, 1) }
         if let window {

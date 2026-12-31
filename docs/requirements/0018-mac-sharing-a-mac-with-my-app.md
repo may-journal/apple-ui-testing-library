@@ -33,3 +33,12 @@ tests with a window of their own
    1. GIVEN Developer has a Mac app that says it is in front
       1. WHEN a tested screen's sheet has closed
          1. THEN my app's window still hears my keys
+4. Makes the folder for its pictures
+   1. GIVEN Developer has a sandboxed Mac app where no script can make a folder
+      1. WHEN I name a moment in a capture run
+         1. THEN the picture is in the folder that run asked for
+5. Keeps a small window small
+   1. GIVEN Developer has a capture run that asks for a large window
+   2. GIVEN a page that keeps its own size
+      1. WHEN I picture it
+         1. THEN the picture has that size

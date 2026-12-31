@@ -34,5 +34,29 @@ extension UITestingLibraryTests {
             #expect(!NSApp.isActive)
             try screen.close()
         }
+
+        @Test func test0018_4() async throws {
+            // The script makes no folder, as none can inside a sandboxed app's container.
+            let script = try CaptureScript()
+            defer { script.ends() }
+            let screen = try Screen.render { FrontWindowScreen() }
+            try await Shutter(deadline: .seconds(20)).moment("page")
+            #expect(script.has("0018.4-page.png"))
+            try screen.close()
+        }
+
+        @Test func test0018_5() async throws {
+            let script = try CaptureScript(window: Self.size)
+            defer { script.ends() }
+            let small = CGSize(width: 300, height: 200)
+            let screen = try Screen.render(
+                size: ScreenSize(points: small, isRegularWidth: false), keepsSize: true
+            ) { FrontWindowScreen() }
+            try await Shutter(deadline: .seconds(20)).moment("small")
+            #expect(screen.window.size.points == small)
+            let picture = try script.picture("0018.5-small").image
+            #expect(picture.width * 2 == picture.height * 3)
+            try screen.close()
+        }
     }
 }

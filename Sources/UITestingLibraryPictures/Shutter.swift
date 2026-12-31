@@ -103,6 +103,8 @@ public struct Shutter {
         guard let screen = Screen.open else {
             throw failure("No screen is open for the picture \(title)", location)
         }
+        // A Mac app's container lets no script make the folder, so the app does.
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try await before()
         _ = await wait.settle(screen)
         let pose = Pose(screen.window)

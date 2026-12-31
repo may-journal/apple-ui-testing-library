@@ -52,10 +52,10 @@ public final class Screen {
         self.window = window
     }
 
-    /// Draws `content` as the app's root at `size` and `look`, closing any screen still open. Pass
-    /// `size: .pad` for an iPad layout; a capture run draws at the size and look it asks for.
+    /// Draws `content` as the app's root at `size`, such as `.pad`, and `look`, closing any screen
+    /// still open. A capture run picks both, but `keepsSize` leaves a Mac's Settings window alone.
     public static func render<Content: View>(
-        size: ScreenSize = .phone, look: Look = .system,
+        size: ScreenSize = .phone, look: Look = .system, keepsSize: Bool = false,
         file: StaticString = #filePath, line: UInt = #line,
         @ViewBuilder content: () -> Content
     ) throws -> Screen {
@@ -67,8 +67,8 @@ public final class Screen {
                 Screen(
                     window:
                         try HostWindow(
-                            size: run?.size(for: size) ?? size, look: run?.look(for: look) ?? look,
-                            content: content()))
+                            size: run?.size(for: size, keepsSize: keepsSize) ?? size,
+                            look: run?.look(for: look) ?? look, content: content()))
             }
             open = screen
             return screen
