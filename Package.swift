@@ -25,7 +25,7 @@ let package = Package(
     ],
     targets: [
         .target(name: core),
-        .target(name: system, dependencies: [.target(name: core)]),
+        .target(name: system, dependencies: [.target(name: core), .target(name: pictures)]),
         .target(name: shareDestination),
         .target(name: pictures, dependencies: [.target(name: core)])
     ],

@@ -75,6 +75,7 @@ requirements-simulator: generate
 	scripts/requirements-simulator.sh $(foreach test,$(SIMULATOR_TESTS),'-only-testing:$(test)')
 
 # Opt-in system tests on a shut-down simulator you own: make requirements-e2e SIMULATOR_ID=<UDID>.
+# ONLY picks tests, and PICTURES and LOOK make it a capture run, as the script says.
 requirements-e2e: generate
 	scripts/requirements-e2e.sh
 
