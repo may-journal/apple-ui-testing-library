@@ -4,6 +4,8 @@ enum SystemWords {
     static let alexCard = "Alex's card"
     static let bundleIdentifier = "org.may-journal.ui-testing-library.TestHost"
     static let casey = "Casey"
+    static let dark = "dark"
+    static let light = "light"
     static let morgan = "Morgan"
     static let morganCard = "Morgan's card"
     static let shareAlex = "Share Alex"

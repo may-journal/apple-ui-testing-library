@@ -26,10 +26,6 @@ import UITestingLibrary
 /// ```
 @MainActor
 public struct Shutter {
-    /// The pictures this run has, so that none is lost to another of its name.
-    private static var taken: Set<URL> = []
-    /// How many times one picture is asked for, when the screen changes as it is taken.
-    private static let tries = 3
     private let wait: Wait
     private let before: @MainActor () async throws -> Void
 
@@ -59,23 +55,13 @@ public struct Shutter {
     ) async throws {
         guard let run = CaptureRun.current else { return }
         let location = SourceLocation(file: file, line: line)
-        guard name.wholeMatch(of: /[a-z0-9]+(-[a-z0-9]+)*/) != nil else {
-            throw failure(
-                "Cannot name a picture \"\(name)\": use small letters, digits and hyphens", location
-            )
+        let request = try PictureRequest(name, test: test, in: run, wait: wait) {
+            failure($0, location)
         }
-        guard let requirement = Moment.requirement(of: test) else {
-            throw failure(
-                "Cannot name a picture by \(test): it is no requirement test, such as test0102_1",
-                location)
+        try await poses(request, location) { screen in
+            Moment(requirement: request.requirement, name: name, step: step, screen: screen)
         }
-        let title = "\(requirement)-\(name)"
-        try await poses(title, in: run.folder, location) { screen in
-            let moment = Moment(requirement: requirement, name: name, step: step, screen: screen)
-            try moment.data.write(to: run.folder.appending(path: "\(title).json"), options: .atomic)
-            try await asks(for: title, of: screen.window, in: run.folder, location)
-        }
-        Screen.open?.story = Story(picture: title)
+        Screen.open?.story = Story(picture: request.title)
     }
 
     /// Takes a picture of the open screen named by a bare `number`, such as `1.png`, for a
@@ -85,69 +71,29 @@ public struct Shutter {
     ) async throws {
         guard let run = CaptureRun.current else { return }
         let location = SourceLocation(file: file, line: line)
-        try await poses("\(number)", in: run.folder, location) { screen in
-            try await asks(for: "\(number)", of: screen.window, in: run.folder, location)
+        let request = try PictureRequest(title: "\(number)", in: run, wait: wait) {
+            failure($0, location)
         }
+        try await poses(request, location)
     }
 
-    /// Runs the app's own step and poses the open screen. Runs `shoot` once it is
-    /// still, and then ends the pose.
+    /// Runs the app's own step, poses the open screen for its picture, and then ends the pose.
     private func poses(
-        _ title: String, in folder: URL, _ location: SourceLocation,
-        _ shoot: @MainActor (Screen) async throws -> Void
+        _ request: PictureRequest, _ location: SourceLocation,
+        moment: (@MainActor (Screen) -> Moment)? = nil
     ) async throws {
-        let picture = folder.appending(path: title)
-        guard !Self.taken.contains(picture) else {
-            throw failure("This run already has a picture named \(title)", location)
-        }
         guard let screen = Screen.open else {
-            throw failure("No screen is open for the picture \(title)", location)
+            throw failure("No screen is open for the picture \(request.title)", location)
         }
-        // A Mac app's container lets no script make the folder, so the app does.
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try await before()
         _ = await wait.settle(screen)
         let pose = Pose(screen.window)
         defer { pose.ends() }
-        guard try await shootsStill(screen, pose, shoot) else {
-            throw failure("The screen never held still for the picture \(title)", location)
-        }
-        Self.taken.insert(picture)
-    }
-
-    /// Runs `shoot` once the screen is still, and again if it changed as it was shot. Returns
-    /// whether the picture shows a still screen.
-    private func shootsStill(
-        _ screen: Screen, _ pose: Pose, _ shoot: @MainActor (Screen) async throws -> Void
-    ) async throws -> Bool {
-        var stillness = Stillness()
-        for _ in 1...Self.tries {
-            let isStill = await wait.until {
-                // A field that comes to be edited late is posed too, and the second starts again.
-                if pose.follows() { stillness.restarts() }
-                return stillness.holds(Backend.drawing(of: screen.window))
-            }
-            guard isStill else { return false }
-            try await shoot(screen)
-            if !pose.follows(), stillness.holds(Backend.drawing(of: screen.window)) { return true }
-            stillness.restarts()
-        }
-        return false
-    }
-
-    /// Leaves a `.wants` file for the script, and waits for its `.taken`.
-    private func asks(
-        for title: String, of window: HostWindow, in folder: URL, _ location: SourceLocation
-    ) async throws {
-        let taken = folder.appending(path: "\(title).taken")
-        // An earlier try of the same test may have left its answer.
-        try? FileManager.default.removeItem(at: taken)
-        try Data(Backend.request(for: window).utf8)
-            .write(to: folder.appending(path: "\(title).wants"), options: .atomic)
-        let path = taken.path(percentEncoded: false)
-        guard await wait.until({ FileManager.default.fileExists(atPath: path) }) else {
-            throw failure("The capture script never took the picture \(title)", location)
-        }
+        try await request.takes(
+            Backend.request(for: screen.window),
+            moment: moment.map { read in { @MainActor in read(screen) } },
+            follows: { pose.follows() },
+            drawing: { Backend.drawing(of: screen.window) })
     }
 
     private func failure(_ message: String, _ location: SourceLocation) -> Failure {

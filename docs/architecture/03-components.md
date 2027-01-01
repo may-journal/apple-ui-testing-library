@@ -10,7 +10,7 @@ C4Component
     System_Ext(test, "2 Hosted test case")
     System_Ext(sysTest, "3 System test case")
     System_Ext(ax, "21 libAccessibility")
-    System_Ext(systemUI, "22 Siri and the share sheet")
+    System_Ext(systemUI, "22 Siri, the share sheet and Apple's apps")
     System_Ext(script, "25 Capture script")
 
     Container_Boundary(lib, "4 UITestingLibrary") {
@@ -64,6 +64,9 @@ C4Component
     Rel(test, shutter, "O")
     Rel(shutter, lib, "P")
     Rel(shutter, script, "Q")
+    Rel(system, pics, "R")
+    Rel(system, scr, "S")
+    Rel(system, wait, "T")
 
     UpdateElementStyle(dev, $bgColor="#334155", $borderColor="#1e293b", $fontColor="#ffffff")
     UpdateElementStyle(test, $bgColor="#64748b", $borderColor="#475569", $fontColor="#ffffff")
@@ -116,7 +119,7 @@ Numbers on nodes and letters on arrows match the callout table; the code is in [
 | 11  | The tree and queries folders: automation on, a depth-first walk as VoiceOver moves, each element, its role, and queries by role and label, text, or identifier. | Only what a person can reach counts, and one priority keeps tests on what a person perceives ([ADR 0002](https://github.com/may-journal/apple-ui-testing-library/issues/123), [ADR 0007](https://github.com/may-journal/apple-ui-testing-library/issues/128)). |
 | 12  | The reports folder prints what is on and off screen, places failures at the test's line, and fails a test that never read a non-empty tree. | An OS change that empties the tree cannot pass silently ([ADR 0004](https://github.com/may-journal/apple-ui-testing-library/issues/125)). |
 | 13  | The optional `UITestingLibrarySystem` product. | It runs in a UI-test target, outside the app's process. |
-| 14  | `SystemSession` launches the app and finds, taps, scrolls and reads through XCTest automation; `Siri` and `SharedDelivery` build on it. | A UI-test target reaches system UI the hosted tree cannot ([ADR 0008](https://github.com/may-journal/apple-ui-testing-library/issues/129), [ADR 0009](https://github.com/may-journal/apple-ui-testing-library/issues/130)). |
+| 14  | `SystemSession` launches the app and finds, taps, scrolls and reads through XCTest automation; `Siri`, `SharedDelivery` and `AppleApps` build on it. | A UI-test target reaches system UI the hosted tree cannot ([ADR 0008](https://github.com/may-journal/apple-ui-testing-library/issues/129), [ADR 0009](https://github.com/may-journal/apple-ui-testing-library/issues/130), [ADR 0014](https://github.com/may-journal/apple-ui-testing-library/issues/203)). |
 | 15  | The optional `UITestingLibraryShareDestination` product. | Test builds add its local share destination. |
 | 16  | A local `UIActivity` that exports the images and messages it receives. | No message reaches a contact. |
 | 17  | The package that declares the products. | Consumers import only what their target needs. |
@@ -124,7 +127,7 @@ Numbers on nodes and letters on arrows match the callout table; the code is in [
 | 19  | The host app that renders each requirement test's screens. | Both host apps share one source folder. |
 | 20  | The host app's window and the fixture screens each requirement test renders, plus the Siri intent and the sharing screen. | Tests prove behavior against real SwiftUI screens. |
 | 21  | Apple's accessibility library, holding the private automation switch. | The only way in-process tests get SwiftUI's tree. |
-| 22  | The system's Siri overlay and share sheet. | Shown on a simulator, outside the app's process. |
+| 22  | The system's Siri overlay and share sheet, and Apple's Photos and Reminders. | Shown on a simulator, outside the app's process. |
 | 23  | The optional `UITestingLibraryPictures` product. | Only a target that takes pictures imports it. |
 | 24  | `Shutter` asks for a picture at a moment a test names, once the screen is still. | Every picture shows what a test proved, and nobody measures pixels ([ADR 0013](https://github.com/may-journal/apple-ui-testing-library/issues/195)). |
 | 25  | A script outside the app that starts the capture run and shoots the simulator or the Mac window. | A test cannot shoot the whole screen itself. |
@@ -139,9 +142,12 @@ Numbers on nodes and letters on arrows match the callout table; the code is in [
 | I   | Reports print the tree, as [ScreenReport](../../Sources/UITestingLibrary/Reports/ScreenReport.swift#L25) does. | A failure shows the screen as a person hears it. |
 | J   | Automation opens the library and flips its switch. | SwiftUI builds its tree only while assistive technology asks. |
 | K   | The system session reuses elements, roles, queries and reports. | System and hosted tests read and fail alike. |
-| L   | The system session asks Siri and opens the share sheet. | Siri and sharing run outside the app's process. |
+| L   | The system session asks Siri, opens the share sheet, and opens Photos or Reminders on a test's samples. | They run outside the app's process. |
 | M   | The share sheet hands the shared items to the local destination. | The destination keeps only what the system delivers. |
 | N   | The sharing screen offers the local destination, as [SharingScreen](../../TestHost/Fixtures/SharingScreen.swift#L58) does. | Only received bytes prove what a destination got. |
 | O   | A test names a moment, in one line. | The picture comes from a requirement test that exists. |
 | P   | The shutter waits on the open screen, reads its tree, and takes the acts its user did. | The acts come from the user itself, so no app logs them. |
 | Q   | The shutter leaves a request file in the folder the script named, and waits for its answer. | Outside a capture run no folder is named, so nothing happens. |
+| R   | The system session asks for a picture of a named moment as the shutter does. | One script and one file form serve an app and Apple's ([ADR 0014](https://github.com/may-journal/apple-ui-testing-library/issues/203)). |
+| S   | The system session reads from the capture run which look a picture needs. | The script states the look once, for hosted and system tests. |
+| T   | The system session waits on a condition while Apple's app asks its questions. | One wait, with a deadline, serves hosted and system tests. |

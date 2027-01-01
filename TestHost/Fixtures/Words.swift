@@ -8,7 +8,7 @@ enum Words {
     static let cardAtRest = "Card at rest"
     static let count = "Count"
     static let delete = "Delete"
-    static let dark = "dark"
+    static let dark = SystemWords.dark
     static let darkAppearance = "Dark appearance"
     static let deleted = "Deleted"
     static let deletesDraft = "Delete the draft?"
@@ -25,7 +25,7 @@ enum Words {
     static let imported = "Imported"
     static let inFront = "In front"
     static let item = "Item"
-    static let light = "light"
+    static let light = SystemWords.light
     static let lightAppearance = "Light appearance"
     static let loaded = "Loaded"
     static let loading = "Loading"

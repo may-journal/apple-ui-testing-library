@@ -17,7 +17,7 @@ C4Container
     System_Ext(runner, "5 XCTest and Swift Testing")
     System_Ext(uikit, "6 UIKit, AppKit and SwiftUI")
     System_Ext(ax, "7 libAccessibility")
-    System_Ext(system, "8 Siri and the share sheet")
+    System_Ext(system, "8 Siri, the share sheet and Apple's apps")
 
     Rel(dev, consumer, "A")
     Rel(dev, host, "B")
@@ -66,13 +66,13 @@ Numbers on nodes and letters on arrows match the callout table.
 | 5   | Apple's test runners, driven by `xcodebuild`. | Hosted bundles run in the app's process; the UI test runner is its own process. |
 | 6   | Windows, hosting controllers, and the views under test. | The library draws through public UIKit and AppKit API. |
 | 7   | `/usr/lib/libAccessibility.dylib`, reached with `dlopen`. | Its private `_AXSSetAutomationEnabled` makes SwiftUI build its tree ([ADR 0004](https://github.com/may-journal/apple-ui-testing-library/issues/125)). |
-| 8   | System UI outside the app's process, reached on a simulator only. | Hosted actions cannot drive it ([ADR 0008](https://github.com/may-journal/apple-ui-testing-library/issues/129), [ADR 0009](https://github.com/may-journal/apple-ui-testing-library/issues/130)). |
+| 8   | System UI, Photos and Reminders, outside the app's process and reached on a simulator only. | Hosted actions cannot drive it ([ADR 0008](https://github.com/may-journal/apple-ui-testing-library/issues/129), [ADR 0009](https://github.com/may-journal/apple-ui-testing-library/issues/130)). |
 | A   | The developer writes tests in their own target. | Tests live beside the app they prove. |
 | B   | `make requirements` runs the iOS hosted bundle, and its touch tests on a Simulator it creates and deletes; `make requirements-e2e` runs the system tests. | System tests are opt-in and boot a simulator. |
 | C   | `make requirements` runs the Mac hosted bundle too. | One API on both platforms. |
 | D   | The iOS hosted bundle runs in the app's process. The system test runner launches the app from its own process. | Hosted tests share the app's main thread; system tests see what a person sees. |
 | E   | The Mac hosted bundle runs in the app's process. | The same hosting a Mac consumer uses. |
-| F   | The system test runner opens Siri and the share sheet through XCTest automation. | Only a separate process can drive system UI. |
+| F   | The system test runner opens Siri, the share sheet, Photos and Reminders through XCTest automation. | Only a separate process can drive them. |
 | G   | The iOS app draws each root in a key window through `UIHostingController`. | The real view hierarchy, in-process ([ADR 0001](https://github.com/may-journal/apple-ui-testing-library/issues/122)). |
 | H   | The Mac app draws each root through `NSHostingController`. | The same rule on macOS. |
 | I   | The iOS app turns automation on once per process. | Without it the tree comes back empty. |

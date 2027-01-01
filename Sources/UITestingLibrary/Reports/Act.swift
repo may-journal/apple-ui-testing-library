@@ -14,11 +14,14 @@ package struct Act: Codable, Sendable, Equatable {
         self.role = role
     }
 
-    init(_ action: String, _ element: Element) {
+    package init(_ action: String, _ element: Element) {
         self.init(
             action: action, label: element.label.isEmpty ? nil : element.label,
             role: element.mainRole?.rawValue)
     }
+
+    /// A tap on `element`, in a hosted test or a system one.
+    package static func tap(_ element: Element) -> Act { Act("tap", element) }
 
     /// The act with its label left out if that shows any of the `typed` words. A key is named by
     /// what it is, never by what was typed.
@@ -30,7 +33,7 @@ package struct Act: Codable, Sendable, Equatable {
     private static let press = "press"
 
     /// An act on no one element, such as a scroll. `label` is never typed text.
-    init(_ action: String, label: String? = nil) {
+    package init(_ action: String, label: String? = nil) {
         self.init(action: action, label: label, role: nil)
     }
 
