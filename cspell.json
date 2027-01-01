@@ -1,18 +1,6 @@
 {
   "useGitignore": true,
   "version": "0.2",
-  "flagWords": [
-    "Bottom Line",
-    "MayCalendar",
-    "MayJournals",
-    "MayPhotos",
-    "May Calendar",
-    "May Journals",
-    "May Photos",
-    "Photo Portal",
-    "Secret Gifts",
-    "Totalist"
-  ],
   "words": [
     "AMPJZXR",
     "argjson",
@@ -49,7 +37,6 @@
     "swiftlint",
     "swiftpm",
     "timebase",
-    "Totalist",
     "trackpad",
     "typealias",
     "Unretained",
