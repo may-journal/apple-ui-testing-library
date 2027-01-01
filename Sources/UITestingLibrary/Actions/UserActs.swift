@@ -29,7 +29,7 @@ extension User {
                         + "SystemSession; see its doc comment",
                     SourceLocation(file: file, line: line))
             }
-            await finishes(Act("tap", node.element))
+            await finishes(.tap(node.element))
         }
     }
 

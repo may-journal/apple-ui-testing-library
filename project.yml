@@ -94,6 +94,8 @@ targets:
       - path: Tests/System
       # The words the fixtures show, since a UI test runs outside the app.
       - path: TestHost/Fixtures/SystemWords.swift
+      # What a capture run saves, read the same way for every app.
+      - path: Tests/Shared/SavedMoment.swift
     settings:
       base:
         <<: *iosSigning

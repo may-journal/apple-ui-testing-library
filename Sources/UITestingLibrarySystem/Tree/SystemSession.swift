@@ -18,6 +18,10 @@ import XCTest
 public final class SystemSession {
     public let application: XCUIApplication
     public let timeout: TimeInterval
+    /// What the test did here since its last picture, kept in a capture run only.
+    var story = Story()
+    /// The look the device had before this session changed it.
+    private var look: XCUIDevice.Appearance?
 
     public init(bundleIdentifier: String, timeout: TimeInterval = 5) {
         precondition(timeout.isFinite && timeout > 0)
@@ -26,12 +30,30 @@ public final class SystemSession {
     }
 
     public func launch(arguments: [String] = []) {
+        story = Story()
+        drawsLook()
         application.launchArguments = arguments
         application.launch()
     }
 
-    /// Stops only this session's app. The caller owns simulator shutdown.
-    public func close() { application.terminate() }
+    /// Turns the device light or dark, as a capture run asks, since an app in another process draws
+    /// in no other look. A new simulator ignores that until `simctl ui` has changed it once, so a
+    /// capture script sets the look too.
+    private func drawsLook() {
+        guard let run = CaptureRun.current else { return }
+        let wanted: XCUIDevice.Appearance = run.appearance == .dark ? .dark : .light
+        let now = XCUIDevice.shared.appearance
+        look = look ?? now
+        if now != wanted { XCUIDevice.shared.appearance = wanted }
+    }
+
+    /// Stops only this session's app, and gives the device its look back. The caller owns simulator
+    /// shutdown.
+    public func close() {
+        application.terminate()
+        if let look { XCUIDevice.shared.appearance = look }
+        look = nil
+    }
 
     /// Finds the one element `query` names, as a hosted test does. XCTest exposes control
     /// roles and the selected state, but no heading trait.
@@ -68,7 +90,30 @@ public final class SystemSession {
         guard element.isHittable else {
             throw failure("Cannot tap \(query)", file: file, line: line)
         }
+        notes { .tap(read(element, isOnScreen: true)) }
         element.tap()
+    }
+
+    /// Does one named step of a task, so that a failure says which one stopped. Apple can move or
+    /// rename a control of its own apps in any release:
+    ///
+    /// ```swift
+    /// try await photos.step("Open the album") { try photos.taps(.button("Collections")) }
+    /// // Step "Open the album" stopped: Expected one button "Collections"; found 0
+    /// ```
+    public func step<Result>(
+        _ name: String, _ work: @MainActor () async throws -> Result
+    ) async throws -> Result {
+        do { return try await work() } catch let failure as Failure {
+            throw Failure(
+                "Step \"\(name)\" stopped: \(failure.message)", report: failure.report,
+                location: failure.location)
+        }
+    }
+
+    /// Notes what the test did, in a capture run only.
+    private func notes(_ act: () -> Act) {
+        if CaptureRun.current != nil { story.acts.append(act()) }
     }
 
     public func reads() -> [String] {
@@ -86,26 +131,34 @@ public final class SystemSession {
             throw failure(
                 "Expected one scroll container; found \(containers.count)", file: file, line: line)
         }
+        notes { Act("scroll \(direction)") }
         if direction == .down { container.swipeUp() } else { container.swipeDown() }
     }
 
     /// A failure that keeps the test's line, with every element read and its enabled state.
     public func failure(_ message: String, file: StaticString, line: UInt) -> Failure {
+        failure(message, SourceLocation(file: file, line: line))
+    }
+
+    func failure(_ message: String, _ location: SourceLocation) -> Failure {
         let snapshot = elements()
         return Failure(
             message,
             report: ScreenReport(
                 onScreen: snapshot.filter(\.isOnScreen),
                 offScreen: snapshot.filter { !$0.isOnScreen }),
-            location: SourceLocation(file: file, line: line))
+            location: location)
     }
 
+    /// Every element the app shows, or none before it runs.
     public func elements() -> [Element] {
-        application.descendants(matching: .any).allElementsBoundByIndex
-            .filter { $0.exists && !$0.frame.isEmpty }.map(read)
+        guard application.state != .notRunning else { return [] }
+        return application.descendants(matching: .any).allElementsBoundByIndex
+            .filter { $0.exists && !$0.frame.isEmpty }
+            .map { read($0, isOnScreen: $0.isHittable) }
     }
 
-    private func candidates(for query: Query) -> XCUIElementQuery {
+    func candidates(for query: Query) -> XCUIElementQuery {
         switch query {
         case .role(let role, let label):
             return roleCandidates(role, label: label)
@@ -129,17 +182,17 @@ public final class SystemSession {
         return application.descendants(matching: .any).matching(predicate)
     }
 
-    private func read(_ item: XCUIElement) -> Element {
+    func read(_ item: any XCUIElementAttributes, isOnScreen: Bool) -> Element {
         let role = Self.roles[item.elementType]
         var roles: Set<Role> = role.map { [$0] } ?? []
         if item.isSelected { roles.insert(.selected) }
         return Element(
             label: item.label, value: item.value as? String,
             identifier: item.identifier, roles: roles, frame: item.frame,
-            isOnScreen: item.isHittable, isEnabled: item.isEnabled)
+            isOnScreen: isOnScreen, isEnabled: item.isEnabled)
     }
 
-    private static let roles: [XCUIElement.ElementType: Role] = [
+    static let roles: [XCUIElement.ElementType: Role] = [
         .button: .button, .link: .link, .image: .image, .staticText: .text,
         .textField: .textField, .secureTextField: .textField, .textView: .textField,
         .searchField: .searchField, .slider: .adjustable, .switch: .toggle,

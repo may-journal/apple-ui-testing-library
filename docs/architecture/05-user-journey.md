@@ -28,7 +28,7 @@ Numbers match the callout table.
 
 ## Journey
 
-A developer writes one test as a person's steps. A hosted test renders the app root, then a `User` looks and acts until the test's claim holds. A system test launches the app instead and drives Siri or the share sheet. Each step waits on a condition, and any failure names the test's line ([03-components.md](03-components.md)).
+A developer writes one test as a person's steps. A hosted test renders the app root, then a `User` looks and acts until the test's claim holds. A system test launches the app instead and drives Siri or the share sheet, or opens one of Apple's own apps. Each step waits on a condition, and any failure names the test's line ([03-components.md](03-components.md)).
 
 Each step's label ends with the requirement docs it fulfils, by ID.
 
@@ -46,15 +46,16 @@ flowchart TB
     sees(10 Sees the result<br/>Req 0004, 0006, 0010):::action
     close(11 Close the screen<br/>Req 0001):::action
     passes[12 Passes<br/>Req 0005]:::screen
-    moment(20 Name a moment<br/>Req 0015, 0016, 0018):::action
-    picture[21 Picture and its file<br/>Req 0015, 0016, 0018]:::screen
+    moment(20 Name a moment<br/>Req 0015, 0016, 0018, 0019):::action
+    picture[21 Picture and its file<br/>Req 0015, 0016, 0018, 0019]:::screen
     launch(13 Launch the app on a simulator<br/>Req 0008):::action
     tap(14 Find, scroll and tap in the app<br/>Req 0005, 0006, 0008):::action
+    apple(22 Open Photos or Reminders on samples<br/>Req 0019):::action
     siri(15 Ask Siri<br/>Req 0007):::action
     answer[(16 Answer verified?<br/>Req 0007)]:::system
     share(17 Share through the sheet<br/>Req 0008):::action
     delivery[(18 Delivery matches?<br/>Req 0008)]:::system
-    sysFails[19 Fails with line and evidence<br/>Req 0005, 0007, 0008]:::screen
+    sysFails[19 Fails with line and evidence<br/>Req 0005, 0007, 0008, 0019]:::screen
 
     dev --> render
     render --> find
@@ -68,12 +69,16 @@ flowchart TB
     sees -->|capture run| moment
     moment --> picture
     picture --> find
+    picture --> tap
     close --> canary
     canary -->|nothing| empty
     canary -->|elements| passes
     dev --> launch
     launch --> tap
     launch --> siri
+    dev --> apple
+    apple --> tap
+    tap -->|capture run| moment
     tap -->|absent or disabled| sysFails
     tap --> share
     share -->|cancel| tap
@@ -113,5 +118,6 @@ Numbers match the callout table. See [03-components.md](03-components.md) and [0
 | 17  | Share through the sheet: Picks the local destination in the real share sheet, or cancels. | Action | No message reaches a contact. |
 | 18  | Delivery matches?: Checks the received message and the image's visible text with Vision. | System | Only received bytes prove what was shared. |
 | 19  | Fails with line and evidence: Names the test's line, with the screen, the transcript, or the received items. | Screen | The fix starts from what the system showed. |
-| 20  | Name a moment: `shutter.moment("open")` waits until the screen is still, then asks the capture script for a picture. A normal run passes it by. | Action | Marketing shows only what a test proved. |
+| 20  | Name a moment: `moment("open")`, on a shutter or a system session, waits until the screen is still, then asks the capture script for a picture. A normal run passes it by. | Action | Marketing shows only what a test proved. |
 | 21  | Picture and its file: The picture, what the test did since the last one, and where each named part sits. | Screen | Nobody measures pixels or logs taps. |
+| 22  | Open Photos or Reminders on samples: `SystemSession.photos` or `.reminders` loads the test's photos or lists on a simulator, then opens the app past its welcome. | Action | The same task over the same samples makes a fair comparison. |

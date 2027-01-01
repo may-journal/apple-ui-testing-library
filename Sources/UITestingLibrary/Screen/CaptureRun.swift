@@ -10,7 +10,7 @@ package struct CaptureRun {
     /// The window `SCREENSHOT_WINDOW` asks for, such as `951x669`, in points.
     let window: CGSize?
     /// Dark when `SCREENSHOT_LOOK` is `dark`, and light otherwise.
-    private let appearance: ColorScheme
+    package let appearance: ColorScheme
 
     /// The run in progress, or nil in a normal test run.
     package static var current: CaptureRun? {
