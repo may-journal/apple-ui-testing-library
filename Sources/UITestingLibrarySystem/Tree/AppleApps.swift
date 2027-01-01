@@ -20,7 +20,7 @@ extension SystemSession {
         let photos = SystemSession(bundleIdentifier: "com.apple.mobileslideshow", timeout: timeout)
         let location = SourceLocation(file: file, line: line)
         try photos.needsSimulator(location)
-        try await photos.step("Load the sample photos") {
+        try await photos.step("Load the sample photos", location) {
             let access = try await photos.answers("Allow Full Access", location) {
                 await PHPhotoLibrary.requestAuthorization(for: .readWrite)
             }
@@ -62,25 +62,29 @@ extension SystemSession {
         let reminders = SystemSession(bundleIdentifier: "com.apple.reminders", timeout: timeout)
         let location = SourceLocation(file: file, line: line)
         try reminders.needsSimulator(location)
-        try await reminders.step("Load the sample lists") {
+        try await reminders.step("Load the sample lists", location) {
             let isAllowed = try await reminders.answers("Allow", location) {
                 try await EKEventStore().requestFullAccessToReminders()
             }
             guard isAllowed else {
                 throw reminders.failure("The test may not use Reminders", location)
             }
-            try loads(samples)
+            try reminders.loads(samples, location)
         }
         try await reminders.opens("Reminders", showing: .button("Add List"), location)
         return reminders
     }
 
-    private static func loads(_ samples: [SampleList]) throws {
+    private func loads(_ samples: [SampleList], _ location: SourceLocation) throws {
         let store = EKEventStore()
         let old = store.calendars(for: .reminder)
+        let source =
+            old.first?.source ?? store.defaultCalendarForNewReminders()?.source
+            ?? store.sources.first { $0.sourceType == .local }
+        guard let source else { throw failure("Reminders has no account to hold a list", location) }
         for sample in samples {
             let list = EKCalendar(for: .reminder, eventStore: store)
-            (list.title, list.source) = (sample.name, old.first?.source)
+            (list.title, list.source) = (sample.name, source)
             try store.saveCalendar(list, commit: true)
             for title in sample.reminders {
                 let reminder = EKReminder(eventStore: store)
@@ -96,7 +100,7 @@ extension SystemSession {
     private func opens(
         _ name: String, showing home: Query, _ location: SourceLocation
     ) async throws {
-        try await step("Open \(name)") {
+        try await step("Open \(name)", location) {
             for _ in 1...Self.openings {
                 launch()
                 let hasAnswered = try await answersAll(until: home, location)
@@ -116,7 +120,7 @@ extension SystemSession {
             if isTapped { (hasAnswered, since) = (true, .now) }
             return isTapped
         }
-        let isReady = await Wait(deadline: .seconds(timeout)).until {
+        let isReady = await Wait(deadline: .seconds(timeout) + Self.quiet).until {
             // The system asks a moment after a page shows, and XCTest would allow a question that
             // came up as it taps the app.
             if answers(Self.springboard.tapsShown("Don’t Allow")) { return false }

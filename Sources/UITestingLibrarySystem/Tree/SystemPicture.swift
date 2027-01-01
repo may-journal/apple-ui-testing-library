@@ -25,6 +25,12 @@ extension SystemSession {
         let request = try PictureRequest(
             name, test: test, in: run, wait: Wait(deadline: .seconds(60))
         ) { self.failure($0, file: file, line: line) }
+        let focus = NSPredicate(format: "hasKeyboardFocus == true")
+        guard !application.descendants(matching: .any).matching(focus).firstMatch.exists else {
+            throw self.failure(
+                "End editing before the picture \(request.title), since the cursor never rests",
+                file: file, line: line)
+        }
         // A capture script shoots the whole simulator, so the request needs no words.
         try await request.takes(
             "",
@@ -72,15 +78,17 @@ extension SystemSession {
         let image = XCUIScreen.main.screenshot().image
         let (width, height) = (Int(image.size.width), Int(image.size.height))
         var levels = Data(count: width * height * 4)
-        levels.withUnsafeMutableBytes { bytes in
+        let isDrawn = levels.withUnsafeMutableBytes { bytes in
             let context = CGContext(
                 data: bytes.baseAddress, width: width, height: height, bitsPerComponent: 8,
                 bytesPerRow: width * 4, space: CGColorSpaceCreateDeviceRGB(),
                 bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
-            guard let context, let picture = image.cgImage else { return }
+            guard let context, let picture = image.cgImage else { return false }
             context.draw(picture, in: CGRect(x: 0, y: 0, width: width, height: height))
+            return true
         }
-        return levels
+        // No drawing is ever still.
+        return isDrawn ? levels : Data()
     }
 }
 #endif

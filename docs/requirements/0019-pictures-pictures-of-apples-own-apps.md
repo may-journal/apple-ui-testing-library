@@ -32,6 +32,8 @@ named moments in Apple's apps
          1. THEN its file has the form my own app's has
       2. WHEN I open a list before the next one
          1. THEN that file lists the tap
+      3. WHEN I name one while I edit a field
+         1. THEN the failure says to end editing
 4. Follows the look asked for
    1. GIVEN Developer has a capture run that asks for a look
       1. WHEN I name a moment in Reminders
@@ -41,6 +43,8 @@ named moments in Apple's apps
       1. WHEN Apple's app lacks that control
          1. THEN the failure names the step
          2. THEN it names the control
+      2. WHEN a sample photo is missing
+         1. THEN the failure names the loading step
 6. Costs Photos nothing in a normal run
    1. GIVEN Developer has a test that names a moment in Photos
       1. WHEN no script is there to take it

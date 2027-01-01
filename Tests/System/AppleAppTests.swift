@@ -25,7 +25,7 @@ final class AppleAppTests: XCTestCase {
 
     func test0019_2() async throws {
         // What one test loaded is gone for the next.
-        for lists in [[garden, trip], [trip]] {
+        for lists in [[garden, trip], [], [trip]] {
             let reminders = try await SystemSession.reminders(lists)
             defer { reminders.close() }
             let shown = reminders.reads().filter { $0.contains(" reminder") }
@@ -54,6 +54,13 @@ final class AppleAppTests: XCTestCase {
         XCTAssertEqual(rows.map(\.label), trip.reminders.map { "\($0), Incomplete" })
         XCTAssertEqual(rows.map(\.top), rows.map(\.top).sorted())
         XCTAssertNotNil(try script.picture("0019.3-trip"))
+        try await reminders.step("Write a reminder") { try reminders.taps(.button("New Reminder")) }
+        do {
+            try await reminders.moment("writing")
+            XCTFail("A picture was taken of a blinking cursor")
+        } catch let failure as Failure {
+            XCTAssertTrue(failure.message.starts(with: "End editing"), failure.message)
+        }
     }
 
     func test0019_4() async throws {
@@ -81,6 +88,15 @@ final class AppleAppTests: XCTestCase {
                 "Step \"Open the map\" stopped: Expected one button \"Map view\"; found 0")
             XCTAssertEqual(failure.location.filePath, #filePath)
             XCTAssertTrue(failure.description.contains(trip.name), failure.description)
+        }
+        let missing = SamplePhoto(.temporaryDirectory.appending(path: "missing.png"))
+        do {
+            _ = try await SystemSession.photos([missing])
+            XCTFail("A missing photo was loaded")
+        } catch let failure as Failure {
+            let step = "Step \"Load the sample photos\" stopped"
+            XCTAssertTrue(failure.message.starts(with: step), failure.message)
+            XCTAssertEqual(failure.location.filePath, #filePath)
         }
     }
 

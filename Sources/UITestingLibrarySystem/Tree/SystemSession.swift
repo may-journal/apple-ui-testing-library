@@ -94,23 +94,6 @@ public final class SystemSession {
         element.tap()
     }
 
-    /// Does one named step of a task, so that a failure says which one stopped. Apple can move or
-    /// rename a control of its own apps in any release:
-    ///
-    /// ```swift
-    /// try await photos.step("Open the album") { try photos.taps(.button("Collections")) }
-    /// // Step "Open the album" stopped: Expected one button "Collections"; found 0
-    /// ```
-    public func step<Result>(
-        _ name: String, _ work: @MainActor () async throws -> Result
-    ) async throws -> Result {
-        do { return try await work() } catch let failure as Failure {
-            throw Failure(
-                "Step \"\(name)\" stopped: \(failure.message)", report: failure.report,
-                location: failure.location)
-        }
-    }
-
     /// Notes what the test did, in a capture run only.
     private func notes(_ act: () -> Act) {
         if CaptureRun.current != nil { story.acts.append(act()) }

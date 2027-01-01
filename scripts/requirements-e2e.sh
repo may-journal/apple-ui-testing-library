@@ -12,9 +12,12 @@ fi
 destination="platform=iOS Simulator,id=$SIMULATOR_ID"
 derived_data=.build/SystemDerivedData
 watcher=
+look=
 
 ends() {
-  [[ -z "$watcher" ]] || kill "$watcher"
+  # Nothing that fails here may keep the simulator from being shut down.
+  [[ -z "$watcher" ]] || kill "$watcher" 2>/dev/null || true
+  [[ -z "$look" ]] || xcrun simctl ui "$SIMULATOR_ID" appearance "$look" || true
   xcrun simctl shutdown "$SIMULATOR_ID"
 }
 
@@ -23,8 +26,11 @@ shoots_moments() {
   while sleep 0.05; do
     for wants in "$PICTURES"/*.wants; do
       [[ -e "$wants" ]] || continue
-      xcrun simctl io "$SIMULATOR_ID" screenshot --display=1 "${wants%.wants}.png" 2>/dev/null
-      mv "$wants" "${wants%.wants}.taken"
+      if xcrun simctl io "$SIMULATOR_ID" screenshot --display=1 "${wants%.wants}.png" 2>/dev/null; then
+        mv "$wants" "${wants%.wants}.taken"
+      else
+        echo "Could not shoot ${wants%.wants}; trying again" >&2
+      fi
     done
   done
 }
@@ -35,11 +41,14 @@ trap 'exit 129' HUP
 trap 'exit 130' INT
 trap 'exit 143' TERM
 xcrun simctl bootstatus "$SIMULATOR_ID" -b
+look=$(xcrun simctl ui "$SIMULATOR_ID" appearance)
 # A new simulator ignores the look a test asks for until simctl has changed it once.
 xcrun simctl ui "$SIMULATOR_ID" appearance dark
 xcrun simctl ui "$SIMULATOR_ID" appearance "${LOOK:-light}"
 if [[ -n "${PICTURES:-}" ]]; then
   mkdir -p "$PICTURES"
+  # The test runner has a working directory of its own.
+  PICTURES=$(cd "$PICTURES" && pwd)
   export TEST_RUNNER_SCREENSHOT_SHUTTER="$PICTURES" TEST_RUNNER_SCREENSHOT_LOOK="${LOOK:-light}"
   xcrun simctl status_bar "$SIMULATOR_ID" override --time 9:41 --batteryState charged --batteryLevel 100
   shoots_moments &
