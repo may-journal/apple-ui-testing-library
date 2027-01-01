@@ -2,6 +2,13 @@
 
 ## Changes
 
+## [1.10.0](https://github.com/may-journal/apple-ui-testing-library/compare/v1.9.0...v1.10.0) (2027-01-01)
+
+
+### Features
+
+* **system:** picture Apple's own apps over a test's samples ([#204](https://github.com/may-journal/apple-ui-testing-library/issues/204)) ([9c1cd74](https://github.com/may-journal/apple-ui-testing-library/commit/9c1cd742bd7a6fdd0b533f369f899f8be14c2a8c))
+
 ## [1.9.0](https://github.com/may-journal/apple-ui-testing-library/compare/v1.8.1...v1.9.0) (2026-12-31)
 
 
